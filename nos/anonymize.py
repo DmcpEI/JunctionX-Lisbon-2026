@@ -109,12 +109,24 @@ def mask(line, ranges):
     return " ".join(words)
 
 
-def detect(lines, model=None):
+CHUNK = 60  # lines per model call; long documents are read in parts (the NOS document is one part)
+
+
+def detect(lines, model=None, progress=None):
     """Pieces to hide: [{line (1-based), text, why, source}] from rules, the local model (if given) and the consistency
-    pass. The model only lists pieces; nothing is rewritten."""
+    pass. The model only lists pieces; nothing is rewritten. progress(stage, done, total) is called between steps and
+    may raise to cancel."""
+    progress = progress or (lambda *a: None)
+    progress("rules", 0, 1)
     found = [dict(line=i + 1, text=m.group(), why=name, source="rule")
              for i, line in enumerate(lines) for name, rx in RULES for m in re.finditer(rx, line)]
-    for item in ask(model, lines) if model else []:
+    parts = range(0, len(lines), CHUNK) if model else []
+    items = []
+    for k, start in enumerate(parts):
+        progress("model", k, len(parts))
+        items += [{**item, "line": int(item.get("line", 0)) + start} for item in ask(model, lines[start:start + CHUNK])]
+    progress("review", 0, 1)
+    for item in items:
         n = int(item.get("line", 0))
         text = str(item.get("text", "")).strip()
         if (1 <= n <= len(lines) and text and ":" not in text and len(text.split()) <= MAX_WORDS
@@ -139,7 +151,8 @@ def pieces(lines, found):
     out = []
     for n in sorted(by_line):
         merged = []
-        for a, b, why, source in sorted(by_line[n]):
+        generic = ("long number", "code")  # when two findings overlap, the more specific category names the piece
+        for a, b, why, source in sorted(by_line[n], key=lambda x: (x[0], -x[1], x[2] in generic)):
             if merged and a <= merged[-1][1]:
                 merged[-1][1] = max(merged[-1][1], b)
             else:

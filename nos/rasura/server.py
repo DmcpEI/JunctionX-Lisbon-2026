@@ -6,29 +6,41 @@ the server listens on 127.0.0.1 only and the model runs in Ollama on the same ma
 Endpoints (JSON unless said):
   GET  /api/status                      Ollama reachable? installed models
   GET  /api/sample                      the NOS example document (fictitious), for demos
-  POST /api/analyze   raw file body     headers X-Filename, X-Model ("rules" = no model) -> lines + pieces
-  POST /api/export    {doc, pieces, format: pdf|txt|log}  -> redacted PDF / masked text / audit log (file)
+  POST /api/analyze   raw file body     headers X-Filename, X-Model ("rules" = no model) -> {job}
+  GET  /api/jobs/<id>                   stage / progress; when done: lines, pages, pieces
+  POST /api/jobs/<id>/cancel
+  POST /api/export    {doc, pieces, format: file|txt|log}  -> redacted original / masked text / audit log (file)
+  POST /api/zip       {docs: [{doc, pieces}]}              -> ZIP: redacted files, report.csv, audit logs (batch)
   POST /api/protect   {text, model}     -> text with placeholders ([PESSOA_1]...) + mapping (kept by the browser)
 """
+import csv
 import hashlib
+import io
 import json
-import re
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
 import uuid
+import zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE))
 from anonymize import detect, masked_text, pieces  # noqa: E402
+import documents  # noqa: E402
 
-STATIC = Path(__file__).with_name("static")
+BUNDLE = Path(getattr(sys, "_MEIPASS", HERE))  # inside the packaged Mac app, files live in the bundle
+STATIC = BUNDLE / "static"
+SAMPLE = BUNDLE / "data" / "document.pdf" if hasattr(sys, "_MEIPASS") else HERE.parent / "data" / "document.pdf"
 OLLAMA = "http://localhost:11434"
-MAX_BYTES = 20_000_000
-DOCS = {}  # doc id -> original bytes, kind, lines, layout; in memory only, gone when the server stops
+MAX_BYTES = 40_000_000
+DOCS, JOBS = {}, {}  # in memory only: gone when the app closes
+MODEL_LOCK = threading.Lock()  # one analysis at a time, so the computer stays usable
 LABELS = {"person name": "PESSOA", "date of birth": "DATA_NASCIMENTO", "street or door number": "MORADA", "street": "MORADA",
           "postal code": "CODIGO_POSTAL", "phone": "TELEFONE", "email": "EMAIL", "iban": "IBAN", "ip address": "IP",
           "id or account number": "NUMERO", "id number": "NUMERO", "long number": "NUMERO", "citizen card": "CC",
@@ -38,53 +50,80 @@ LABELS = {"person name": "PESSOA", "date of birth": "DATA_NASCIMENTO", "street o
           "vehicle plate": "MATRICULA", "online handle or ip address": "UTILIZADOR", "manual": "DADO"}
 
 
-def read_document(name, data):
-    """Lines (as the engine sees them) and, for PDFs, the page and box of each line for redaction."""
-    if name.lower().endswith(".pdf"):
-        import fitz
-        lines, layout = [], []
-        with fitz.open(stream=data, filetype="pdf") as doc:
-            for number, page in enumerate(doc):
-                for block in page.get_text("dict")["blocks"]:
-                    for line in block.get("lines", []):
-                        text = "".join(span["text"] for span in line["spans"]).strip()
-                        if text:
-                            lines.append(text)
-                            layout.append((number, tuple(line["bbox"])))
-        return "pdf", lines, layout
-    text = data.decode("utf-8", errors="replace")
-    return "txt", [l.strip() for l in text.splitlines() if l.strip()], []
+class Cancelled(Exception):
+    pass
 
 
-def redact_pdf(entry, chosen):
-    """True redaction: the text under each box is removed from the PDF, not just covered. Metadata is cleared."""
-    import fitz
-    doc = fitz.open(stream=entry["data"], filetype="pdf")
-    for c in chosen:
-        number, box = entry["layout"][c["line"] - 1]
-        page = doc[number]
-        clip = fitz.Rect(box) + (-1, -1, 1, 1)
-        hits = page.search_for(c["text"], clip=clip)
-        nth = entry["lines"][c["line"] - 1][:c["start"]].count(c["text"])
-        for rect in [hits[nth]] if nth < len(hits) else hits:
-            page.add_redact_annot(rect, fill=(0, 0, 0))
-    for page in doc:
-        page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE)
-    doc.set_metadata({})
-    doc.del_xml_metadata()
-    data = doc.tobytes(garbage=4, deflate=True)
-    doc.close()
-    return data
+# ---- analysis jobs ----------------------------------------------------------------------------------------------
+def run_job(job, name, data, model):
+    state = JOBS[job]
+
+    def progress(stage, done, total):
+        if state["cancel"]:
+            raise Cancelled()
+        state.update(stage=stage, done=done, total=total)
+
+    try:
+        progress("read", 0, 1)
+        document = documents.read(name, data)
+        if not document.lines:
+            raise ValueError("Não foi possível ler texto neste ficheiro. Se for uma digitalização, experimente uma "
+                             "imagem com melhor resolução.")
+        with MODEL_LOCK:
+            started = time.perf_counter()
+            found = detect(document.lines, model, progress)
+            seconds = round(time.perf_counter() - started, 1)
+        doc = uuid.uuid4().hex
+        DOCS[doc] = dict(document=document, model=model or "regras", seconds=seconds)
+        pages = [where[1] + 1 for where in document.locate] if document.kind in ("pdf", "scan") else []
+        state.update(state="done", result=dict(doc=doc, name=name, kind=document.kind, lines=document.lines, pages=pages,
+                                               pieces=pieces(document.lines, found), model=model or "regras",
+                                               seconds=seconds, size=len(data)))
+    except Cancelled:
+        state.update(state="cancelled")
+    except ValueError as error:
+        state.update(state="error", error=str(error))
+    except OSError as error:
+        state.update(state="error", error=f"O modelo local não respondeu ({error}). O Ollama está a correr?")
+    except Exception as error:  # a broken file must not kill the app
+        state.update(state="error", error=f"Não foi possível ler este ficheiro ({type(error).__name__}). "
+                                          "Experimente exportá-lo como PDF.")
 
 
+# ---- outputs ----------------------------------------------------------------------------------------------------
 def audit_log(entry, chosen, rejected):
     """What was hidden and why, without the hidden text itself (only its length and a short fingerprint)."""
+    document = entry["document"]
+
     def row(c, decision):
-        return dict(line=c["line"], category=c["why"], source=c["source"], decision=decision, characters=c["end"] - c["start"],
-                    fingerprint=hashlib.sha256(c["text"].encode()).hexdigest()[:10])
-    return dict(file=entry["name"], sha256=hashlib.sha256(entry["data"]).hexdigest(), model=entry["model"],
-                analysed_seconds=entry["seconds"], exported_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        return dict(line=c["line"], category=c["why"], source=c["source"], decision=decision,
+                    characters=c["end"] - c["start"], fingerprint=hashlib.sha256(c["text"].encode()).hexdigest()[:10])
+    return dict(file=document.name, kind=document.kind, sha256=hashlib.sha256(document.data).hexdigest(),
+                model=entry["model"], analysed_seconds=entry["seconds"],
+                exported_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 hidden=[row(c, "hidden") for c in chosen], kept_after_review=[row(c, "kept") for c in rejected])
+
+
+def split(request_pieces):
+    return ([c for c in request_pieces if c.get("hidden", True)], [c for c in request_pieces if not c.get("hidden", True)])
+
+
+def batch_zip(items):
+    buffer, report = io.BytesIO(), io.StringIO()
+    table = csv.writer(report)
+    table.writerow(["ficheiro", "ficheiro_rasurado", "tipo", "dados_ocultados", "mantidos_visiveis", "modelo", "segundos"])
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for item in items:
+            entry = DOCS[item["doc"]]
+            chosen, rejected = split(item["pieces"])
+            name, data, _ = documents.redacted_file(entry["document"], chosen, masked_text)
+            archive.writestr(f"rasurados/{name}", data)
+            log = audit_log(entry, chosen, rejected)
+            archive.writestr(f"registos/{Path(name).stem}-registo.json", json.dumps(log, ensure_ascii=False, indent=1))
+            table.writerow([entry["document"].name, name, entry["document"].kind, len(chosen), len(rejected),
+                            entry["model"], entry["seconds"]])
+        archive.writestr("relatorio.csv", "﻿" + report.getvalue())  # BOM so Excel reads the accents
+    return buffer.getvalue()
 
 
 def protect(text, model):
@@ -111,6 +150,7 @@ def ollama_models():
         return None
 
 
+# ---- HTTP -------------------------------------------------------------------------------------------------------
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):  # no request logs: file names can be personal too
         pass
@@ -122,23 +162,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         if filename:
-            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{urllib.parse.quote(filename)}")
         self.end_headers()
         self.wfile.write(data)
 
     def body(self):
         size = int(self.headers.get("Content-Length", 0))
         if size > MAX_BYTES:
-            raise ValueError("Ficheiro demasiado grande (máximo 20 MB)")
+            raise ValueError("Ficheiro demasiado grande (máximo 40 MB)")
         return self.rfile.read(size)
 
     def do_GET(self):
-        if self.path == "/api/sample":  # the NOS challenge document (fictitious), for demos
-            return self.send(200, (STATIC.parent.parent / "data" / "document.pdf").read_bytes(), "application/pdf")
         if self.path == "/api/status":
             models = ollama_models()
-            return self.send(200, dict(ollama=models is not None, models=models or []))
-        name = "index.html" if self.path in ("/", "") else self.path.lstrip("/")
+            return self.send(200, dict(ollama=models is not None, models=models or [], host="127.0.0.1"))
+        if self.path == "/api/sample":
+            return self.send(200, SAMPLE.read_bytes(), "application/pdf")
+        if self.path.startswith("/api/jobs/"):
+            state = JOBS.get(self.path.rsplit("/", 1)[1])
+            if not state:
+                return self.send(404, dict(error="Análise desconhecida"))
+            return self.send(200, {k: v for k, v in state.items() if k != "cancel"})
+        name = self.path.split("?")[0].split("#")[0].lstrip("/") or "index.html"
         path = (STATIC / name).resolve()
         if STATIC.resolve() not in path.parents or not path.is_file():
             return self.send(404, dict(error="not found"))
@@ -150,33 +195,33 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/analyze":
                 name = Path(urllib.parse.unquote(self.headers.get("X-Filename", "documento.txt"))).name
                 model = self.headers.get("X-Model") or None
-                model = None if model == "rules" else model
                 data = self.body()
-                kind, lines, layout = read_document(name, data)
-                if not lines:
-                    raise ValueError("Não encontrei texto. É um PDF digitalizado? (OCR ainda não suportado)")
-                started = time.perf_counter()
-                found = detect(lines, model)
-                doc = uuid.uuid4().hex
-                DOCS[doc] = dict(name=name, data=data, kind=kind, lines=lines, layout=layout, model=model or "regras",
-                                 seconds=round(time.perf_counter() - started, 1))
-                return self.send(200, dict(doc=doc, name=name, kind=kind, lines=lines, pieces=pieces(lines, found),
-                                           model=model or "regras", seconds=DOCS[doc]["seconds"]))
+                job = uuid.uuid4().hex
+                JOBS[job] = dict(state="running", stage="queued", done=0, total=1, cancel=False)
+                threading.Thread(target=run_job, args=(job, name, data, None if model == "rules" else model),
+                                 daemon=True).start()
+                return self.send(200, dict(job=job))
+            if self.path.startswith("/api/jobs/") and self.path.endswith("/cancel"):
+                JOBS[self.path.split("/")[3]]["cancel"] = True
+                return self.send(200, dict(ok=True))
             request = json.loads(self.body() or b"{}")
             if self.path == "/api/export":
                 entry = DOCS[request["doc"]]
-                chosen = [c for c in request["pieces"] if c.get("hidden", True)]
-                rejected = [c for c in request["pieces"] if not c.get("hidden", True)]
-                stem = re.sub(r"[^\w.-]", "_", Path(entry["name"]).stem)
-                if request["format"] == "pdf" and entry["kind"] == "pdf":
-                    return self.send(200, redact_pdf(entry, chosen), "application/pdf", f"{stem}-rasurado.pdf")
+                chosen, rejected = split(request["pieces"])
+                stem = Path(entry["document"].name).stem
+                if request["format"] == "file":
+                    name, data, mime = documents.redacted_file(entry["document"], chosen, masked_text)
+                    return self.send(200, data, mime, name)
                 if request["format"] == "txt":
-                    return self.send(200, masked_text(entry["lines"], chosen).encode(), "text/plain; charset=utf-8",
-                                     f"{stem}-rasurado.txt")
+                    return self.send(200, masked_text(entry["document"].lines, chosen).encode(),
+                                     "text/plain; charset=utf-8", f"{stem}-rasurado.txt")
                 if request["format"] == "log":
                     return self.send(200, json.dumps(audit_log(entry, chosen, rejected), ensure_ascii=False, indent=1).encode(),
                                      "application/json", f"{stem}-registo.json")
                 raise ValueError("Formato desconhecido")
+            if self.path == "/api/zip":
+                stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+                return self.send(200, batch_zip(request["docs"]), "application/zip", f"rasura-lote-{stamp}.zip")
             if self.path == "/api/protect":
                 model = request.get("model")
                 text, mapping = protect(request.get("text", ""), None if model == "rules" else model)
@@ -188,7 +233,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send(503, dict(error=f"O modelo local não respondeu ({error}). O Ollama está a correr?"))
 
 
+def serve(port=8765):
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     print(f"Rasura em http://127.0.0.1:{port} (só neste computador)")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    serve(port).serve_forever()

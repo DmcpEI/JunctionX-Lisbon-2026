@@ -1,24 +1,40 @@
 # NOS rematch — anonymisation with local models only
 
 ## Rasura: the product
-A local web app on top of the engine below. Nothing leaves the computer: the server listens on 127.0.0.1 and the
-model runs in Ollama on the same machine.
+A local app on top of the engine below. Nothing leaves the computer: the server listens on 127.0.0.1 only, the model
+runs in Ollama on the same machine, and the interface uses no external fonts or scripts.
 
-1. **Rasurar documento**: drop a PDF or text file; every piece of personal data is highlighted by type (names,
-   contacts, addresses, numbers, organisations) with where it came from (rule, local model, repeated name). Click a
-   highlight to keep it visible, select text to hide more, preview "como vai ficar", then export:
-   - a **redacted PDF**: the text under each box is removed from the file (PyMuPDF redaction), metadata cleared;
+![Start](rasura/screenshot-home.png)
+
+1. **Rasurar documento**: PDF, scanned PDF (OCR with Apple Vision, on device), Word (.docx) or text. Analysis shows
+   named stages ("parte 2 de 5") and can be cancelled. The review shows the document as pages with every piece of
+   personal data highlighted by type; click one for a card (type, source: rule / local model / repeated name, keep
+   visible, apply to all occurrences), select text to hide more, `J`/`K` to move, `Espaço` to toggle, `P` to preview.
+   Export:
+   - the **redacted original**: PDF with the text removed (on scans the image pixels are blanked), Word with the
+     characters replaced by █ in their own runs (formatting kept, author metadata cleared), or text;
    - the masked text in the NOS format (`*` per word);
-   - an **audit log**: what was hidden, by which rule/model, and what the reviewer kept, without the hidden data
-     itself (only its length and a short fingerprint).
-2. **Perguntar à IA com segurança**: paste text, get a version with placeholders (`[PESSOA_1]`, `[NUMERO_1]`…) to
-   send to ChatGPT/Gemini, then paste the answer back and the real data is restored. The mapping lives only in the
-   browser tab.
+   - an **audit log**: what was hidden, by which rule/model, what the reviewer kept, without the hidden data itself.
+2. **Lote**: drop many files; each is analysed in turn (one at a time), any can be reviewed, and "Exportar todos"
+   gives a ZIP with the redacted files, one audit log per file and `relatorio.csv`. Same from the command line:
+   `python rasura/batch.py <folder> <out-folder> --model gemma4:e4b`.
+3. **Perguntar à IA com segurança**: paste text, get a version with placeholders (`PESSOA_1`, `NUMERO_1`…) to send to
+   ChatGPT/Gemini, paste the answer back and the real data is restored. The mapping lives only in that window.
 
-    python rasura/server.py          # http://127.0.0.1:8765  (needs PyMuPDF; Ollama optional: rules-only mode)
-    open "http://127.0.0.1:8765/#exemplo"   # opens straight on the NOS example document
+![Review](rasura/screenshot-review.png)
+![AI gateway](rasura/screenshot-ai.png)
 
-![Review screen](rasura/screenshot-review.png)
+### Install and run
+    cd nos && uv venv .venv && uv pip install -r requirements.txt     # PyMuPDF, python-docx, Apple Vision, pywebview
+    ollama pull gemma4:e4b                                            # optional: without it, rules only
+    .venv/bin/python rasura/server.py                                 # browser: http://127.0.0.1:8765  (#exemplo, #lote, #ia)
+    .venv/bin/python rasura/app.py                                    # native window
+    uv pip install pyinstaller && rasura/build_mac.sh                 # one-click rasura/dist/Rasura.app (~140 MB)
+    node rasura/tests/smoke.mjs                                       # 12 interface checks in headless Chrome
+
+Design follows a short research brief (Redactable, CaseGuard, Tonic Textual, Private AI, Presidio demo, NN/g on
+progress indicators): paper pages, one primary action per screen, staged progress, a receipt after export, a
+stepper for the AI mode and a verifiable "offline" badge.
 
 
 Task (`data/problem_and_eval.md`, from NOS's MIT template): replace every word of personal data in

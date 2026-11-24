@@ -4,3 +4,5 @@ __pycache__/
 *.pt
 .DS_Store
 nos/out/
+nos/rasura/build/
+nos/rasura/dist/

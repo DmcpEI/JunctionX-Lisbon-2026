@@ -8,99 +8,230 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7-3.5 7-9.5V5.5L12 3 5 5.5v6C5 17.5 12 21 12 21z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M8.6 15.4a5 5 0 0 1 6.2-.6"/><path d="M5.2 12a10 10 0 0 1 4-2.4"/><path d="M14.7 9.4A10 10 0 0 1 18.8 12"/><path d="M2 8.6a15 15 0 0 1 4.2-2.7"/><path d="M11 5.1A15 15 0 0 1 22 8.6"/><path d="M12 19h.01"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-file-lock" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3v5h5v3"/><rect x="13" y="15" width="8" height="6" rx="1.2"/><path d="M15 15v-1.5a2 2 0 0 1 4 0V15"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M15 2H9a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7z"/><path d="M15 2v5h5"/><path d="M4 7v13a2 2 0 0 0 2 2h9"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.4"/><path d="M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M9 7V4h6v3"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></symbol>
+  </defs>
+</svg>
+
 <header class="top">
   <div class="brand">
     <span class="mark" aria-hidden="true"><i></i><i></i></span>
-    <div>
-      <h1>Rasura</h1>
-      <p>Os seus documentos nunca saem deste computador.</p>
-    </div>
+    <span class="name">Rasura</span>
   </div>
-  <div class="engine">
-    <span id="status" class="pill">a ligar…</span>
-    <label class="model">Modelo <select id="model"></select></label>
+  <nav class="tabs" role="tablist" aria-label="Modos">
+    <button role="tab" aria-selected="true" data-tab="redact"><svg class="i"><use href="#i-file-lock"/></svg>Rasurar documento</button>
+    <button role="tab" aria-selected="false" data-tab="batch"><svg class="i"><use href="#i-files"/></svg>Lote</button>
+    <button role="tab" aria-selected="false" data-tab="gateway"><svg class="i"><use href="#i-chat"/></svg>Perguntar à IA com segurança</button>
+  </nav>
+  <div class="tools">
+    <button id="trust" class="badge" aria-haspopup="dialog" aria-expanded="false">
+      <svg class="i"><use href="#i-lock"/></svg><span id="trust-text">Offline · neste computador</span><i class="dot"></i>
+    </button>
+    <button id="settings" class="icon-btn" aria-label="Definições" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#i-sliders"/></svg></button>
+    <div id="trust-pop" class="pop" role="dialog" aria-label="Privacidade" hidden>
+      <h4><svg class="i"><use href="#i-shield"/></svg>O que acontece aos seus ficheiros</h4>
+      <p>Os ficheiros são analisados por um modelo instalado neste computador. Nenhum dado é enviado para a internet.</p>
+      <dl>
+        <dt>Modelo</dt><dd id="pop-model">—</dd>
+        <dt>Servidor</dt><dd>127.0.0.1 (só este computador)</dd>
+        <dt>Ligações externas</dt><dd>nenhuma</dd>
+        <dt>Ficheiros guardados</dt><dd>nenhum, até exportar</dd>
+      </dl>
+    </div>
+    <div id="settings-pop" class="pop" role="dialog" aria-label="Definições" hidden>
+      <h4>Definições</h4>
+      <label class="field">Modelo de análise
+        <select id="model"></select>
+      </label>
+      <p class="caption" id="model-note">Modelos maiores encontram mais dados, mas demoram mais.</p>
+    </div>
   </div>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-tab="redact">Rasurar documento</button>
-  <button role="tab" aria-selected="false" data-tab="gateway">Perguntar à IA com segurança</button>
-</nav>
-
 <main>
-  <section id="redact" class="panel">
-    <div id="drop" class="drop">
-      <input id="file" type="file" accept=".pdf,.txt" hidden>
-      <div class="drop-inner">
-        <strong>Largue aqui um PDF ou ficheiro de texto</strong>
-        <span>ou <button class="link" id="pick">escolha um ficheiro</button>. A análise corre neste computador.</span>
-        <span><button class="link" id="sample">Experimentar com um documento de exemplo</button></span>
+  <!-- ============ Rasurar documento ============ -->
+  <section id="redact" class="panel" role="tabpanel">
+    <div id="empty" class="empty">
+      <div id="drop" class="dropcard">
+        <span class="hero-icon"><svg class="i"><use href="#i-file-lock"/></svg></span>
+        <h1>Arraste um documento para aqui</h1>
+        <p class="sub">PDF, Word ou texto, incluindo digitalizações. A análise é feita neste computador.</p>
+        <div class="row center">
+          <button id="pick" class="btn primary"><svg class="i"><use href="#i-upload"/></svg>Escolher ficheiro</button>
+          <button id="sample" class="btn ghost">Experimentar com um exemplo</button>
+        </div>
+        <input id="file" type="file" accept=".pdf,.docx,.txt,.md" hidden>
       </div>
+      <ul class="facts">
+        <li><svg class="i"><use href="#i-wifi-off"/></svg><span><b>Sem internet</b>Funciona com o computador desligado da rede.</span></li>
+        <li><svg class="i"><use href="#i-eye-off"/></svg><span><b>Apagado de facto</b>No PDF e no Word o texto é removido, não tapado.</span></li>
+        <li><svg class="i"><use href="#i-shield"/></svg><span><b>Registo de auditoria</b>O que foi ocultado e porquê, sem guardar os dados.</span></li>
+      </ul>
     </div>
 
     <div id="busy" class="busy" hidden>
-      <div class="bar"><i></i></div>
-      <p><span id="busy-text">A analisar localmente…</span> <span id="elapsed" class="muted"></span></p>
+      <div class="filecard">
+        <span class="file-icon"><svg class="i"><use href="#i-file"/></svg></span>
+        <div><b id="busy-name"></b><span class="caption" id="busy-meta"></span></div>
+      </div>
+      <ol id="stages" class="stages"></ol>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="row between">
+        <span class="caption" id="busy-time"></span>
+        <button id="cancel" class="link">Cancelar</button>
+      </div>
+      <p class="reassure"><svg class="i"><use href="#i-wifi-off"/></svg>O modelo corre neste computador. Pode desligar a internet.</p>
     </div>
 
     <div id="review" class="review" hidden>
-      <article class="doc">
-        <div class="doc-head">
-          <div>
-            <h2 id="doc-name"></h2>
-            <p class="muted" id="doc-meta"></p>
+      <div class="canvas">
+        <div class="toolbar">
+          <button id="back-batch" class="link" hidden><svg class="i"><use href="#i-left"/></svg>Lote</button>
+          <div class="doc-title">
+            <b id="doc-name"></b>
+            <span class="caption" id="doc-meta"></span>
           </div>
-          <div class="seg" role="group" aria-label="Vista">
-            <button id="view-review" class="on">Rever</button>
-            <button id="view-final">Como vai ficar</button>
+          <div class="nav" aria-label="Navegar entre dados">
+            <button id="prev" class="icon-btn" aria-label="Anterior (K)"><svg class="i"><use href="#i-left"/></svg></button>
+            <span id="position" class="caption num">0/0</span>
+            <button id="next" class="icon-btn" aria-label="Seguinte (J)"><svg class="i"><use href="#i-right"/></svg></button>
           </div>
+          <button id="preview" class="btn small" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg>Pré-visualizar</button>
         </div>
-        <p class="hint">Clique num destaque para o manter visível. Selecione texto para o ocultar também.</p>
-        <div id="lines" class="lines"></div>
-        <button id="add-selection" class="float" hidden>Ocultar seleção</button>
-      </article>
+        <div id="pages" class="pages"></div>
+        <button id="add-selection" class="float" hidden><svg class="i"><use href="#i-eye-off"/></svg>Ocultar seleção</button>
+        <div id="card" class="hovercard" role="dialog" hidden></div>
+      </div>
 
       <aside class="side">
-        <div class="card">
-          <h3>Vai ocultar</h3>
-          <p class="big"><span id="count-hidden">0</span> <small>de <span id="count-total">0</span> dados</small></p>
+        <div class="side-body">
+          <p class="eyebrow">Vai ocultar</p>
+          <p class="headline num"><span id="count-hidden">0</span> <small>de <span id="count-total">0</span></small></p>
+          <p class="caption">dados encontrados neste documento</p>
+          <div id="stack" class="stack" aria-hidden="true"></div>
           <ul id="categories" class="cats"></ul>
+          <p class="note"><svg class="i"><use href="#i-eye"/></svg>Reveja antes de exportar: a deteção automática pode falhar. Clique num destaque para o manter visível; selecione texto para ocultar mais.</p>
+          <p class="keys caption">Atalhos: <kbd>J</kbd>/<kbd>K</kbd> navegar · <kbd>Espaço</kbd> ocultar · <kbd>P</kbd> pré-visualizar</p>
         </div>
-        <div class="card">
-          <h3>Exportar</h3>
-          <button id="export-pdf" class="primary">PDF rasurado</button>
-          <button id="export-txt">Texto rasurado (.txt)</button>
-          <button id="export-log">Registo de auditoria</button>
-          <p class="muted small">No PDF o texto é apagado de facto, não apenas tapado. O registo diz o que foi ocultado e porquê, sem guardar os dados.</p>
+        <div class="side-foot">
+          <button id="export-file" class="btn primary block"><svg class="i"><use href="#i-download"/></svg><span id="export-label">Exportar PDF rasurado</span></button>
+          <div class="row two">
+            <button id="export-txt" class="btn">Texto (.txt)</button>
+            <button id="export-log" class="btn">Registo (.json)</button>
+          </div>
+          <button id="restart" class="link small">Analisar outro documento</button>
         </div>
-        <button id="restart" class="link">Analisar outro documento</button>
       </aside>
     </div>
   </section>
 
-  <section id="gateway" class="panel" hidden>
-    <ol class="steps">
-      <li>
-        <h3><b>1</b> Cole o texto com dados pessoais</h3>
-        <textarea id="g-input" rows="9" placeholder="Ex.: Resume este email do Sr. Rui Branco (NIF 234567890) e sugere uma resposta…"></textarea>
-        <button id="g-protect" class="primary">Proteger</button>
-      </li>
-      <li>
-        <h3><b>2</b> Envie esta versão à IA (ChatGPT, Gemini, …)</h3>
-        <textarea id="g-safe" rows="9" readonly placeholder="Aqui aparece o texto com os dados substituídos."></textarea>
-        <button id="g-copy">Copiar</button>
-        <details class="mapping"><summary>Substituições (só neste separador)</summary><table id="g-map"></table></details>
-      </li>
-      <li>
-        <h3><b>3</b> Cole a resposta e reponha os dados reais</h3>
-        <textarea id="g-answer" rows="9" placeholder="Cole aqui a resposta da IA."></textarea>
-        <button id="g-restore" class="primary">Repor dados</button>
-        <textarea id="g-final" rows="9" readonly></textarea>
-      </li>
+  <!-- ============ Lote ============ -->
+  <section id="batch" class="panel" role="tabpanel" hidden>
+    <div class="batch-head">
+      <div>
+        <h2>Rasurar vários documentos</h2>
+        <p class="caption">Cada ficheiro é analisado e rasurado automaticamente. Pode rever qualquer um antes de exportar.</p>
+      </div>
+      <div class="row">
+        <button id="batch-pick" class="btn"><svg class="i"><use href="#i-upload"/></svg>Adicionar ficheiros</button>
+        <button id="batch-export" class="btn primary" disabled><svg class="i"><use href="#i-download"/></svg>Exportar todos (.zip)</button>
+      </div>
+      <input id="batch-files" type="file" accept=".pdf,.docx,.txt,.md" multiple hidden>
+    </div>
+    <div id="batch-drop" class="batch-drop">
+      <svg class="i"><use href="#i-files"/></svg>
+      <span>Arraste aqui vários ficheiros (PDF, Word, texto)</span>
+    </div>
+    <div class="table-wrap" id="batch-table-wrap" hidden>
+      <div class="meter"><i id="batch-meter"></i></div>
+      <table class="queue">
+        <thead><tr><th>Ficheiro</th><th>Tipo</th><th>Estado</th><th class="num">Ocultados</th><th></th></tr></thead>
+        <tbody id="batch-rows"></tbody>
+      </table>
+      <p class="caption">Analisa-se um ficheiro de cada vez, para não sobrecarregar o computador. O ZIP inclui os ficheiros rasurados, um registo por ficheiro e um relatório (.csv).</p>
+    </div>
+  </section>
+
+  <!-- ============ Perguntar à IA ============ -->
+  <section id="gateway" class="panel" role="tabpanel" hidden>
+    <ol class="stepper" aria-label="Passos">
+      <li id="st-1" class="on"><b>1</b>Proteger</li>
+      <li id="st-2"><b>2</b>Copiar para a IA</li>
+      <li id="st-3"><b>3</b>Repor resposta</li>
     </ol>
-    <p class="muted small">A correspondência entre etiquetas e dados reais fica apenas na memória desta página e desaparece ao fechá-la.</p>
+    <div class="gw-grid">
+      <div class="gw-card">
+        <label class="gw-label" for="g-input">Texto com dados pessoais</label>
+        <textarea id="g-input" rows="12" placeholder="Ex.: Resume este email do Sr. Rui Branco (NIF 234567890) e sugere uma resposta educada…"></textarea>
+        <div class="row between">
+          <span class="caption">Fica neste computador.</span>
+          <button id="g-protect" class="btn primary"><svg class="i"><use href="#i-shield"/></svg>Proteger texto</button>
+        </div>
+      </div>
+      <div class="gw-card">
+        <div class="gw-label">Versão segura para enviar à IA</div>
+        <div id="g-safe" class="gw-out" aria-live="polite"><span class="caption">O texto protegido aparece aqui, com etiquetas no lugar dos dados pessoais.</span></div>
+        <div class="row between">
+          <details id="g-details" class="mapping"><summary>Ver correspondências (<span id="g-count">0</span>)</summary><table id="g-map"></table></details>
+          <button id="g-copy" class="btn" disabled><svg class="i"><use href="#i-copy"/></svg><span>Copiar</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="g-step3" class="gw-grid" hidden>
+      <div class="gw-card">
+        <label class="gw-label" for="g-answer">Cole aqui a resposta da IA</label>
+        <textarea id="g-answer" rows="10" placeholder="A resposta com [PESSOA_1], [NUMERO_1]…"></textarea>
+        <div class="row between">
+          <button id="g-clear" class="link small"><svg class="i"><use href="#i-trash"/></svg>Apagar correspondências</button>
+          <button id="g-restore" class="btn primary"><svg class="i"><use href="#i-rotate"/></svg>Repor nomes e dados</button>
+        </div>
+      </div>
+      <div class="gw-card">
+        <div class="gw-label">Resposta com os dados reais</div>
+        <div id="g-final" class="gw-out" aria-live="polite"><span class="caption">A resposta final aparece aqui.</span></div>
+        <div class="row between">
+          <span class="caption">As correspondências ficam só nesta janela e apagam-se ao fechá-la.</span>
+          <button id="g-copy-final" class="btn" disabled><svg class="i"><use href="#i-copy"/></svg><span>Copiar</span></button>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
+
+<div id="done" class="modal" role="dialog" aria-modal="true" aria-labelledby="done-title" hidden>
+  <div class="modal-card">
+    <span class="ok-circle"><svg class="i"><use href="#i-check"/></svg></span>
+    <h2 id="done-title">Documento rasurado</h2>
+    <p class="sub" id="done-sub"></p>
+    <dl class="receipt" id="done-receipt"></dl>
+    <div class="row center">
+      <button id="done-log" class="btn"><svg class="i"><use href="#i-download"/></svg>Transferir registo</button>
+      <button id="done-new" class="btn primary">Rasurar outro documento</button>
+    </div>
+    <button id="done-back" class="link small">Voltar à revisão</button>
+  </div>
+</div>
 
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="app.js"></script>
