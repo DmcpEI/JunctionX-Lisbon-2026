@@ -1,0 +1,18 @@
+{
+  "Account": "210987654321",
+  "Region": "eu-central-1",
+  "Keys": [
+    {"KeyId": "k-01", "KeyArn": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0001-4000-8000-000000000001", "AliasName": "alias/firmware-signing-pq",
+     "KeyUsage": "SIGN_VERIFY", "KeySpec": "ML_DSA_65", "SigningAlgorithms": ["ML_DSA_SHAKE_256"], "KeyState": "Enabled", "Origin": "AWS_KMS"},
+    {"KeyId": "k-02", "KeyArn": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0002-4000-8000-000000000002", "AliasName": "alias/webhook-hmac",
+     "KeyUsage": "GENERATE_VERIFY_MAC", "KeySpec": "HMAC_256", "MacAlgorithms": ["HMAC_SHA_256"], "KeyState": "Enabled", "Origin": "AWS_KMS"},
+    {"KeyId": "k-03", "KeyArn": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0003-4000-8000-000000000003", "AliasName": "alias/wallet-signer",
+     "KeyUsage": "SIGN_VERIFY", "KeySpec": "ECC_SECG_P256K1", "SigningAlgorithms": ["ECDSA_SHA_256"], "KeyState": "Enabled", "Origin": "AWS_KMS"},
+    {"KeyId": "k-04", "KeyArn": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0004-4000-8000-000000000004", "AliasName": "alias/backup-key-wrap",
+     "KeyUsage": "ENCRYPT_DECRYPT", "KeySpec": "RSA_4096", "EncryptionAlgorithms": ["RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"], "KeyState": "Enabled", "Origin": "AWS_KMS"},
+    {"KeyId": "k-05", "KeyArn": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0005-4000-8000-000000000005", "AliasName": "alias/agreement-p521",
+     "KeyUsage": "KEY_AGREEMENT", "KeySpec": "ECC_NIST_P521", "KeyAgreementAlgorithms": ["ECDH"], "KeyState": "Enabled", "Origin": "AWS_KMS"},
+    {"KeyId": "k-06", "KeyArn": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0006-4000-8000-000000000006", "AliasName": "alias/orders-table",
+     "KeyUsage": "ENCRYPT_DECRYPT", "KeySpec": "SYMMETRIC_DEFAULT", "EncryptionAlgorithms": ["SYMMETRIC_DEFAULT"], "KeyState": "Enabled", "Origin": "AWS_KMS"}
+  ]
+}

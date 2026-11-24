@@ -1,0 +1,1017 @@
+[
+ {
+  "file": "code/python/sso_tokens.py",
+  "asset": "ECDSA",
+  "param": "P-384"
+ },
+ {
+  "file": "code/python/sso_tokens.py",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "code/python/sso_tokens.py",
+  "asset": "SHA3-256"
+ },
+ {
+  "file": "code/python/sso_tokens.py",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "code/python/sso_tokens.py",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "code/python/sso_tokens.py",
+  "asset": "X25519"
+ },
+ {
+  "file": "code/python/archive_vault.py",
+  "asset": "AES",
+  "param": "192"
+ },
+ {
+  "file": "code/python/archive_vault.py",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "code/python/archive_vault.py",
+  "asset": "3DES"
+ },
+ {
+  "file": "code/python/archive_vault.py",
+  "asset": "bcrypt"
+ },
+ {
+  "file": "code/python/archive_vault.py",
+  "asset": "DSA",
+  "param": "2048"
+ },
+ {
+  "file": "code/python/archive_vault.py",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "code/python/pq_handshake.py",
+  "asset": "TLS 1.0"
+ },
+ {
+  "file": "code/python/pq_handshake.py",
+  "asset": "ML-KEM",
+  "param": "768"
+ },
+ {
+  "file": "code/python/pq_handshake.py",
+  "asset": "ML-DSA",
+  "param": "65"
+ },
+ {
+  "file": "code/python/pq_handshake.py",
+  "asset": "HMAC-MD5"
+ },
+ {
+  "file": "code/java/ClaimsGateway.java",
+  "asset": "RSA",
+  "param": "3072"
+ },
+ {
+  "file": "code/java/ClaimsGateway.java",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "code/java/ClaimsGateway.java",
+  "asset": "ECDSA",
+  "param": "P-256"
+ },
+ {
+  "file": "code/java/ClaimsGateway.java",
+  "asset": "ECDH",
+  "param": "P-256"
+ },
+ {
+  "file": "code/java/ClaimsGateway.java",
+  "asset": "3DES"
+ },
+ {
+  "file": "code/java/ClaimsGateway.java",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "code/java/PqcVault.java",
+  "asset": "ML-KEM",
+  "param": "768"
+ },
+ {
+  "file": "code/java/PqcVault.java",
+  "asset": "ML-DSA",
+  "param": "65"
+ },
+ {
+  "file": "code/java/PqcVault.java",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "code/java/PqcVault.java",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "code/java/PqcVault.java",
+  "asset": "TLS 1.1"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "TLS 1.0"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "X25519"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "ECDSA",
+  "param": "P-384"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "MD5"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "3DES"
+ },
+ {
+  "file": "code/go/edge-proxy/main.go",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "code/go/key-broker/main.go",
+  "asset": "RSA",
+  "param": "4096"
+ },
+ {
+  "file": "code/go/key-broker/main.go",
+  "asset": "ML-KEM",
+  "param": "1024"
+ },
+ {
+  "file": "code/go/key-broker/main.go",
+  "asset": "X25519"
+ },
+ {
+  "file": "code/go/key-broker/main.go",
+  "asset": "SHA3-256"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "sntrup761x25519"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "X25519"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "Ed25519"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "configs/bastion/sshd_config",
+  "asset": "HMAC-SHA512"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "DH",
+  "param": "1024"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "ECDH",
+  "param": "P-256"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "RSA"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "ECDSA",
+  "param": "P-256"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "3DES"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "configs/legacy-ftp-gw/sshd_config",
+  "asset": "HMAC-MD5"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "TLS 1.0"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "ECDH",
+  "optional": true
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "RSA"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "3DES"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "configs/www/nginx.conf",
+  "asset": "X25519"
+ },
+ {
+  "file": "certs/shop-rsa2048.pem",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "certs/shop-rsa2048.pem",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "certs/api-p384.der",
+  "asset": "ECDSA",
+  "param": "P-384"
+ },
+ {
+  "file": "certs/api-p384.der",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "certs/printer-rsa1024-sha1.pem",
+  "asset": "RSA",
+  "param": "1024"
+ },
+ {
+  "file": "certs/printer-rsa1024-sha1.pem",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "certs/pq-mldsa65.pem",
+  "asset": "ML-DSA",
+  "param": "65"
+ },
+ {
+  "file": "certs/deploy_ed25519.pub",
+  "asset": "Ed25519"
+ },
+ {
+  "file": "certs/ops_ecdsa.pub",
+  "asset": "ECDSA",
+  "param": "P-256"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0001-4000-8000-000000000001",
+  "asset": "ML-DSA",
+  "param": "65"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0001-4000-8000-000000000001",
+  "asset": "SHAKE256",
+  "optional": true
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0002-4000-8000-000000000002",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0003-4000-8000-000000000003",
+  "asset": "ECDSA",
+  "param": "secp256k1"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0003-4000-8000-000000000003",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0004-4000-8000-000000000004",
+  "asset": "RSA",
+  "param": "4096"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0004-4000-8000-000000000004",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0004-4000-8000-000000000004",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0005-4000-8000-000000000005",
+  "asset": "ECDH",
+  "param": "P-521"
+ },
+ {
+  "file": "cloud/kms_keys_prod.json",
+  "where": "arn:aws:kms:eu-central-1:210987654321:key/0f1e2d3c-0006-4000-8000-000000000006",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud/acm_certificates_prod.json",
+  "where": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0001-0000-4000-8000-000000000001",
+  "asset": "ECDSA",
+  "param": "P-521"
+ },
+ {
+  "file": "cloud/acm_certificates_prod.json",
+  "where": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0001-0000-4000-8000-000000000001",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "cloud/acm_certificates_prod.json",
+  "where": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0002-0000-4000-8000-000000000002",
+  "asset": "RSA",
+  "param": "1024"
+ },
+ {
+  "file": "cloud/acm_certificates_prod.json",
+  "where": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0002-0000-4000-8000-000000000002",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "cloud/acm_certificates_prod.json",
+  "where": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0003-0000-4000-8000-000000000003",
+  "asset": "RSA",
+  "param": "3072"
+ },
+ {
+  "file": "cloud/acm_certificates_prod.json",
+  "where": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0003-0000-4000-8000-000000000003",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "SecP256r1MLKEM768"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "SecP384r1MLKEM1024"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "ECDH"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "X25519",
+  "optional": true
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/pay-alb/aa01/l1",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "ECDH"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "X25519",
+  "optional": true
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/app/docs-alb/aa02/l1",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "TLS 1.0"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "TLS 1.1"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "ECDH"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "RSA"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l1",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud/load_balancers_prod.json",
+  "where": "arn:aws:elasticloadbalancing:eu-central-1:210987654321:listener/net/kiosk-nlb/aa03/l2",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.10:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.10:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.10:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.11:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.11:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.11:443",
+  "asset": "SecP384r1MLKEM1024"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.12:8443",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.12:8443",
+  "asset": "ECDH",
+  "param": "P-384"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.12:8443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.13:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.13:443",
+  "asset": "ECDH",
+  "param": "P-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.13:443",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.13:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.13:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.14:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.14:993",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.14:993",
+  "asset": "RSA",
+  "param": "1024"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.14:993",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.15:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.15:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.15:636",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.15:636",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.15:636",
+  "asset": "TLS 1.0"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.15:636",
+  "asset": "X25519"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.16:5061",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.16:5061",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.16:5061",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.16:5061",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.16:5061",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.17:9093",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.17:9093",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.17:9093",
+  "asset": "X25519"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "AES",
+  "param": "128",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "AES",
+  "param": "192",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "DH",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "ECDH",
+  "param": "P-256",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "ECDH",
+  "param": "P-384",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "ECDH",
+  "param": "P-521",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "ECDSA",
+  "param": "P-256",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "Ed25519"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "HMAC-SHA512",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "SHA-1",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "SHA-384",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "SHA-512",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "X25519",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.50:22",
+  "asset": "sntrup761x25519",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "AES",
+  "param": "192",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "ChaCha20-Poly1305",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "DH",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "ECDH",
+  "param": "P-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "ECDH",
+  "param": "P-384",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "ECDH",
+  "param": "P-521",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "ECDSA",
+  "param": "P-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "HMAC-SHA512",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "SHA-1",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "SHA-384",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "SHA-512",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "X25519",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "X25519MLKEM768",
+  "optional": true
+ },
+ {
+  "file": "network/heldout.pcap",
+  "where": "203.0.113.51:22",
+  "asset": "sntrup761x25519",
+  "optional": true
+ }
+]

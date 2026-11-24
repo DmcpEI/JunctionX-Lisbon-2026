@@ -1,0 +1,10 @@
+{
+  "Certificates": [
+    {"CertificateArn": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0001-0000-4000-8000-000000000001", "DomainName": "pay.example.net",
+     "KeyAlgorithm": "EC_secp521r1", "SignatureAlgorithm": "SHA512WITHECDSA", "Status": "ISSUED", "Type": "AMAZON_ISSUED"},
+    {"CertificateArn": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0002-0000-4000-8000-000000000002", "DomainName": "kiosk.example.net",
+     "KeyAlgorithm": "RSA_1024", "SignatureAlgorithm": "SHA1WITHRSA", "Status": "ISSUED", "Type": "IMPORTED"},
+    {"CertificateArn": "arn:aws:acm:eu-central-1:210987654321:certificate/aaaa0003-0000-4000-8000-000000000003", "DomainName": "docs.example.net",
+     "KeyAlgorithm": "RSA_3072", "SignatureAlgorithm": "SHA384WITHRSA", "Status": "ISSUED", "Type": "AMAZON_ISSUED"}
+  ]
+}

@@ -1,0 +1,2624 @@
+[
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.12:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.12:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.12:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.14:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.14:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.14:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.15:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.15:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.15:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.16:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.16:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.16:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.17:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.17:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.17:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.18:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.18:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.18:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.20:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.20:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.20:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.21:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.21:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.21:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.22:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.22:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.22:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.24:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.24:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.24:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.25:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.25:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.25:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.26:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.26:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.26:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.27:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.27:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.27:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.28:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.28:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.28:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.30:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.30:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.30:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.31:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.31:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.31:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.32:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.32:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.32:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.33:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.33:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.33:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.34:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.34:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.34:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.35:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.35:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.35:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.36:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.36:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.36:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.37:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.37:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.37:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.38:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.38:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.38:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.39:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.39:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.39:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.41:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.41:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.41:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.42:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.42:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.42:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.44:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.44:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.44:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.47:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.47:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.47:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.48:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.48:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.48:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.51:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.51:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.51:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.52:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.52:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.52:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.54:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.54:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.54:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.55:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.55:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.55:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.56:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.56:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.56:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.57:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.57:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.57:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.58:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.58:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.58:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.59:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.59:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.59:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.62:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.62:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.62:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.65:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.65:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.65:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.66:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.66:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.66:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.67:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.67:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.67:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.68:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.68:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.68:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.72:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.72:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.72:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.73:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.73:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.73:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.75:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.75:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.75:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.76:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.76:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.76:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.77:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.77:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.77:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.78:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.78:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.78:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.79:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.79:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.79:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.80:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.80:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.80:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.83:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.83:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.83:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.84:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.84:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.84:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.85:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.85:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.85:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.88:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.88:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.88:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.89:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.89:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.89:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.90:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.90:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.90:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.92:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.92:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.92:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.93:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.93:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.93:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.94:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.94:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.94:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.95:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.95:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.95:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.97:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.97:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.97:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.98:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.98:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.98:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.99:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.99:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.99:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.100:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.100:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.100:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.101:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.101:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.101:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.102:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.102:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.102:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.103:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.103:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.103:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.104:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.104:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.104:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.105:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.105:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.105:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.106:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.106:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.106:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.107:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.107:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.107:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.108:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.108:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.108:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.110:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.110:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.110:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.111:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.111:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.111:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.112:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.112:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.112:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.113:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.113:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.113:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.114:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.114:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.114:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.115:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.115:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.115:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.116:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.116:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.116:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.118:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.118:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.118:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.119:5432",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.119:5432",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.119:5432",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.120:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.120:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.120:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.122:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.122:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.122:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.123:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.123:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.123:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.124:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.124:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.124:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.125:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.125:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.125:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.127:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.127:443",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.127:443",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.128:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.128:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.128:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.129:636",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.129:636",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.129:636",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.130:587",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.130:587",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.130:587",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.133:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.133:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.133:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.135:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.135:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.135:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.137:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.137:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.137:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.138:443",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.138:443",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.138:443",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.139:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.139:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.139:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.143:443",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.143:443",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.143:443",
+  "asset": "X25519MLKEM768"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.146:993",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.146:993",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.146:993",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.11:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.13:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.19:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.23:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.29:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.46:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.49:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.60:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.61:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.63:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.64:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.69:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.70:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.74:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.81:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.86:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.87:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.96:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.121:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.131:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "AES",
+  "param": "256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "DH",
+  "param": "4096",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "Ed25519",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "HMAC-SHA256",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "SHA-512"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.132:22",
+  "asset": "X25519"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.136:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.140:22",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "3DES",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "DH",
+  "param": "1024",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "DH",
+  "param": "2048"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "RSA"
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.142:22",
+  "asset": "SHA-1"
+ }
+]

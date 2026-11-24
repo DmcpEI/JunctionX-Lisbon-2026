@@ -1,0 +1,575 @@
+[
+ {
+  "file": "sample-repos/python/artifact_manifest.py",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "sample-repos/python/artifact_manifest.py",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "sample-repos/python/legacy_accounts.py",
+  "asset": "MD5"
+ },
+ {
+  "file": "sample-repos/python/license_token.py",
+  "asset": "RSA",
+  "param": "1024"
+ },
+ {
+  "file": "sample-repos/python/license_token.py",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "sample-repos/python/member_credentials.py",
+  "asset": "PBKDF2"
+ },
+ {
+  "file": "sample-repos/python/member_credentials.py",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "sample-repos/python/report_export.py",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "sample-repos/python/report_export.py",
+  "asset": "ECB",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/python/report_export.py",
+  "asset": "hardcoded key",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/python/report_export.py",
+  "asset": "non-crypto RNG",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/python/secure_transfer.py",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "sample-repos/python/update_feed.py",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "sample-repos/python/webhook_signature.py",
+  "asset": "Ed25519"
+ },
+ {
+  "file": "sample-repos/java/BatchExporter.java",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "sample-repos/java/BatchExporter.java",
+  "asset": "ECB",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/java/BatchExporter.java",
+  "asset": "hardcoded key",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/java/BatchExporter.java",
+  "asset": "non-crypto RNG",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/java/ConfigSync.java",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "sample-repos/java/ConfigSync.java",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "sample-repos/java/CustomerDirectory.java",
+  "asset": "MD5"
+ },
+ {
+  "file": "sample-repos/java/DeviceAttestation.java",
+  "asset": "Ed25519"
+ },
+ {
+  "file": "sample-repos/java/IdentityVault.java",
+  "asset": "PBKDF2"
+ },
+ {
+  "file": "sample-repos/java/IdentityVault.java",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "sample-repos/java/PatchFeed.java",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "sample-repos/java/ReceiptSigner.java",
+  "asset": "RSA",
+  "param": "1024"
+ },
+ {
+  "file": "sample-repos/java/ReceiptSigner.java",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "sample-repos/java/SessionCipher.java",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "sample-repos/go/agent-enrollment/main.go",
+  "asset": "Ed25519"
+ },
+ {
+  "file": "sample-repos/go/auth-gateway/main.go",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "sample-repos/go/auth-gateway/main.go",
+  "asset": "PBKDF2",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/go/batch-pipeline/main.go",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "sample-repos/go/batch-pipeline/main.go",
+  "asset": "ECB",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/go/batch-pipeline/main.go",
+  "asset": "hardcoded key",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/go/batch-pipeline/main.go",
+  "asset": "non-crypto RNG",
+  "optional": true
+ },
+ {
+  "file": "sample-repos/go/config-sync/main.go",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "sample-repos/go/config-sync/main.go",
+  "asset": "HMAC-SHA256"
+ },
+ {
+  "file": "sample-repos/go/invoice-service/main.go",
+  "asset": "RSA",
+  "param": "1024"
+ },
+ {
+  "file": "sample-repos/go/invoice-service/main.go",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "sample-repos/go/member-directory/main.go",
+  "asset": "MD5"
+ },
+ {
+  "file": "sample-repos/go/release-feed/main.go",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "sample-repos/go/telemetry-relay/main.go",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/1a2b3c4d-1111-4a2b-8c3d-0123456789ab",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/1a2b3c4d-1111-4a2b-8c3d-0123456789ab",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/2b3c4d5e-2222-4b3c-9d4e-123456789abc",
+  "asset": "ECDSA",
+  "param": "P-256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/2b3c4d5e-2222-4b3c-9d4e-123456789abc",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/3c4d5e6f-3333-4c4d-ae5f-23456789abcd",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/3c4d5e6f-3333-4c4d-ae5f-23456789abcd",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/4d5e6f70-4444-4d5e-bf60-3456789abcde",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/5e6f7081-5555-4e6f-c071-456789abcdef",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/6f708192-6666-4f70-d182-56789abcdef0",
+  "asset": "ECDSA",
+  "param": "P-384"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/6f708192-6666-4f70-d182-56789abcdef0",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/70819203-7777-4081-e293-6789abcdef01",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/81920314-8888-4192-f3a4-789abcdef012",
+  "asset": "RSA",
+  "param": "3072"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/81920314-8888-4192-f3a4-789abcdef012",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/92031425-9999-4203-04b5-89abcdef0123",
+  "asset": "RSA",
+  "param": "4096"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/92031425-9999-4203-04b5-89abcdef0123",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/kms_key_inventory.json",
+  "where": "arn:aws:kms:eu-west-1:123456789012:key/a3142536-aaaa-4314-15c6-9abcdef01234",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/11111111-2222-3333-4444-555555555555",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/11111111-2222-3333-4444-555555555555",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/22222222-3333-4444-5555-666666666666",
+  "asset": "ECDSA",
+  "param": "P-256"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/22222222-3333-4444-5555-666666666666",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/33333333-4444-5555-6666-777777777777",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/33333333-4444-5555-6666-777777777777",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/44444444-5555-6666-7777-888888888888",
+  "asset": "ECDSA",
+  "param": "P-384"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/44444444-5555-6666-7777-888888888888",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/55555555-6666-7777-8888-999999999999",
+  "asset": "RSA",
+  "param": "2048"
+ },
+ {
+  "file": "cloud-posture/acm_certificates.json",
+  "where": "arn:aws:acm:eu-west-1:123456789012:certificate/55555555-6666-7777-8888-999999999999",
+  "asset": "SHA-1"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "TLS 1.0"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "TLS 1.1"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "ECDHE"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "RSA"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/aa11bb22cc33dd44",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/public-web-alb/1a2b3c4d5e6f7081/bb22cc33dd44ee55",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "TLS 1.1"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "ECDHE"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "HMAC-SHA1"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/internal-admin-alb/2b3c4d5e6f708192/cc33dd44ee55ff66",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "ECDHE"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/api-gateway-alb/3c4d5e6f70819203/dd44ee55ff6600aa",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "ECDHE"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "ChaCha20-Poly1305"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "RSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/partner-api-alb/4d5e6f7081920314/ee55ff6600aa11bb",
+  "asset": "X25519",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "ECDHE"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "RSA"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "AES",
+  "param": "128"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "AES",
+  "param": "256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "SHA-256"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "SHA-384"
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/net/legacy-tcp-nlb/5e6f708192031425/ff6600aa11bb22cc",
+  "asset": "ECDSA",
+  "optional": true
+ },
+ {
+  "file": "cloud-posture/load_balancer_listeners.json",
+  "where": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:listener/app/batch-internal-alb/6f70819203142536/0011aa22bb33cc44",
+  "asset": "plaintext",
+  "optional": true
+ }
+]
