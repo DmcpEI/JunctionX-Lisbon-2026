@@ -1,0 +1,9 @@
+Ticket #58213 - Pedido de apoio técnico
+Cliente: Gonçalo Ramos
+Utilizador da plataforma: gramos_77
+Último acesso a partir do IP 192.168.1.45, dispositivo iPhone 14.
+O cliente reportou que não consegue alterar a password desde ontem.
+Telefone de contacto: 00351 914 778 202
+Morada de faturação: Largo do Rato, 3, 4.º Dto, 1250-186 Lisboa
+Técnico responsável: Bruno Leal
+Estado: resolvido em 25/11/2025

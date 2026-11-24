@@ -25,7 +25,9 @@ Keep everything else, so the document keeps its meaning: health information (dia
 age, sex, marital status, religion, occupation title, city and region, hospital/clinic names, document dates,
 amounts, measurements, section titles and field labels."""
 
-PROMPT = """You are anonymising a Portuguese medical document. {policy}
+PROMPT = """You are anonymising a Portuguese document. {policy}
+An organisation a person works for or studies at (a company with Lda. or S.A., a school, a faculty, or a hospital
+when it is someone's workplace) is "employer or school"; mask its full name.
 
 Return JSON: {{"mask": [{{"line": <line number>, "text": "<exact text copied from that line>", "why": "<category>"}}]}}.
 Copy "text" exactly as it appears: only the identifying words themselves (a name, a street, a number), never a field
@@ -58,7 +60,10 @@ RULES = [
     ("cvv", r"(?<=CVV )\d{3,4}\b"),
     ("id number", r"(?<=NIF: )\d{9}\b|(?<=Social: )\d{11}\b|(?<=nº )\d{6,}\b"),
     ("code", r"\b[A-Z]{2,}(?:-[A-Z0-9]+)*-\d[\w-]*\b|\b\d{4,}-[A-Z]{2}\b"),
+    ("postal code", r"\b\d{4}-\d{3}\b"),
+    ("long number", r"(?<![\w/.,-])\d{6,}(?![\w/,-])|\b\d{3}(?:\s\d{3}){2}\b"),  # IDs; amounts and years are shorter
 ]
+TITLES = {"Dr", "Dra", "Sr", "Sra", "D", "Eng", "Prof"}
 
 
 def extract(pdf):
@@ -95,7 +100,7 @@ def mask(line, ranges):
     words = []
     for m in re.finditer(r"\S+", line):
         word, start = m.group(), m.start()
-        lead, body, tail = re.fullmatch(r"([(\[]*)(.*?)([),.;:\]]*)", word).groups()  # always matches
+        lead, body, tail = re.fullmatch(r"([(\[<\"'#]*)(.*?)([),.;:!?\]>\"']*)", word).groups()  # always matches
         a, b = start + len(lead), start + len(lead) + len(body)
         hit = body and any(s < b and a < e for s, e in ranges)
         words.append(f"{lead}*{tail}" if hit else word)
@@ -121,6 +126,13 @@ def main():
                     and item.get("why") in CATEGORIES and CHECKS.get(item["why"], bool)(text) and spans(lines[n - 1], [text])):
                 found.append(dict(line=n, text=item["text"], why=item.get("why", ""), source="llm"))
     seconds = round(time.perf_counter() - started, 1)
+    # consistency: a surname masked once is masked wherever it appears alone later ("O Sr. Branco")
+    names = {w.strip(".,;:()") for f in found if f["why"] == "person name" for w in f["text"].split()}
+    names = {w for w in names if len(w) >= 3 and w[0].isupper() and w not in TITLES}
+    for i, line in enumerate(lines):
+        for name in names:
+            found += [dict(line=i + 1, text=name, why="person name", source="consistency")
+                      for _ in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", line)]
     output = [mask(line, spans(line, [f["text"] for f in found if f["line"] == i + 1])) for i, line in enumerate(lines)]
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "submission.txt").write_text("\n".join(output) + "\n")

@@ -1,0 +1,9 @@
+Ticket #* - Pedido de apoio técnico
+Cliente: * *
+Utilizador da plataforma: *
+Último acesso a partir do IP *, dispositivo iPhone 14.
+O cliente reportou que não consegue alterar a password desde ontem.
+Telefone de contacto: * * * *
+Morada de faturação: * * *, *, * *, * Lisboa
+Técnico responsável: * *
+Estado: resolvido em 25/11/2025

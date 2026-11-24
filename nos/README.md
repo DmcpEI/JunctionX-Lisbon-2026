@@ -27,8 +27,21 @@ school form, car-insurance claim) with their answers, **written before the pipel
   honest number. Gemma takes ~30–70 s per document on the laptop.
 - Held-out leaks with Gemma: a surname repeated later without the first name ("O Sr. Branco"), two employer/school
   names, a health-number and a social-security number written in an unusual way, one street word.
-- Not fixed on purpose (it would tune on the test): a consistency pass (once a name is masked, mask every later
-  occurrence) and a rule for any long standalone digit string. Both are general; measure them on new documents.
+
+### v2 (24 Nov 2026): measured on a second held-out set
+Before changing code, 6 more documents were written (`data/heldout2/`: HR email, prescription, rental contract, court
+notice, performance review, support ticket). Then three general changes: a consistency pass (a surname masked once
+is masked wherever it appears alone later), rules for Portuguese postal codes and long standalone numbers (6+ digits
+or 3-3-3 groups), and a clearer instruction for employers/schools.
+
+| Gemma 4 e4b | NOS doc F1 | Held-out 1 F1 (leaked) | **Held-out 2 F1 (leaked)** |
+|---|---|---|---|
+| v1 | 1.000 | 0.925 (12) | 0.886 (13) |
+| **v2** | **1.000** | **0.924 (8)** | **0.919 (8)** |
+
+Qwen 3.5 4b with v2: 0.980 / 0.890 / 0.884. Gemma runs vary by about ±0.01 F1 between runs even at temperature 0.
+Remaining v2 leaks on held-out 2: a date of birth written in words, a court case number, "lote", a phone extension.
+Held-out 2 has now been seen, so the next change needs a third set.
 
 ## Run
     ollama pull gemma4:e4b

@@ -1,0 +1,9 @@
+RECEITA MÉDICA N.º *
+Utente: * * *
+N.º de utente: *
+Data de nascimento: * * * * *
+Entidade responsável: SNS
+Medicamentos: Atorvastatina 20mg, 1 comprimido ao jantar; Omeprazol 20mg em jejum.
+Prescritor: Dr. * *, Unidade de Saúde Familiar Ribeirinha
+Contacto da unidade: *
+A D. * deve repetir análises em 3 meses.

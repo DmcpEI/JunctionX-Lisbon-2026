@@ -10,13 +10,14 @@ from pathlib import Path
 from evaluate import compare
 
 DOCS = [(Path("data/document.pdf"), Path("data/reference.txt"), "nos")] + [
-    (p, p.with_suffix("").with_suffix(".reference.txt"), "heldout")
-    for p in sorted(Path("data/heldout").glob("*.txt")) if not p.name.endswith(".reference.txt")]
+    (p, p.with_suffix("").with_suffix(".reference.txt"), folder)
+    for folder in ("heldout", "heldout2")
+    for p in sorted(Path("data", folder).glob("*.txt")) if not p.name.endswith(".reference.txt")]
 
 for model in sys.argv[1:]:
     totals = {}
     for doc, ref, group in DOCS:
-        out = Path("out") / model.replace(":", "-") / doc.stem
+        out = Path("out") / model.replace(":", "-") / group / doc.stem
         flags = ["--no-llm"] if model == "rules" else ["--model", model]
         subprocess.run([sys.executable, "anonymize.py", str(doc), "--out", str(out), *flags], check=True, capture_output=True)
         r = compare(ref.read_text(), (out / "submission.txt").read_text())
