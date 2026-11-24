@@ -1,0 +1,39 @@
+# NOS rematch — anonymisation with local models only
+
+Task (`data/problem_and_eval.md`, from NOS's MIT template): replace every word of personal data in
+`data/document.pdf` with one `*`, keep the layout, drop empty lines. NOS scored submissions against a secret
+`target.txt` (a GitHub Actions secret), so the official answer is not public.
+
+The team we compare with (CodingBros, branch `team_CodingBros` of Guilherme779/nos-gen-ai-hackathon) sent the
+document to Gemini, which rewrote it, then repaired the `*` counts in code. Here **no text leaves the laptop**:
+fixed-format identifiers are caught by rules, a small local model (Ollama) only *lists* the pieces to hide, and code
+does the masking, so the layout cannot drift.
+
+## Results (24 Nov 2026, MacBook M3 Pro)
+
+`data/reference.txt` is our answer for the NOS document, following the written policy in `anonymize.py`.
+`data/heldout/` holds 6 more fictitious documents (discharge letter, work contract, bank complaint, police report,
+school form, car-insurance claim) with their answers, **written before the pipeline ever ran on them**.
+
+| Method | NOS doc F1 | NOS doc leaked words | Held-out F1 | Held-out leaked words (of 130) | Held-out over-masked |
+|---|---|---|---|---|---|
+| CodingBros output (Gemini, cloud) | 0.958 | 4 (street, record number: policy choices) | n/a | n/a | n/a |
+| Rules only | 0.667 | 25 | 0.477 | 89 | 1 |
+| **Rules + Gemma 4 e4b (local)** | **1.000** | **0** | **0.937** | **12** | **4** |
+| Rules + Qwen 3.5 4b (local) | 0.938 | 5 | 0.889 | 14 | 15 |
+| Rules + Llama 3.1 8b (local) | 0.842 | 2 | 0.898 | 11 | 16 |
+
+- The NOS document was used to design the prompt and checks, so its 1.000 is optimistic; the held-out column is the
+  honest number. Gemma takes ~30–70 s per document on the laptop.
+- Held-out leaks with Gemma: a surname repeated later without the first name ("O Sr. Branco"), two employer/school
+  names, a health-number and a social-security number written in an unusual way, one street word.
+- Not fixed on purpose (it would tune on the test): a consistency pass (once a name is masked, mask every later
+  occurrence) and a rule for any long standalone digit string. Both are general; measure them on new documents.
+
+## Run
+    ollama pull gemma4:e4b
+    python anonymize.py data/document.pdf --out out/gemma4          # .pdf or .txt; writes submission.txt + report.json
+    python evaluate.py data/reference.txt out/gemma4/submission.txt
+    python benchmark.py rules gemma4:e4b qwen3.5:4b                 # all documents, totals per model
+
+`report.json` lists every masked piece with its source (rule or model) and category, for manual review.
