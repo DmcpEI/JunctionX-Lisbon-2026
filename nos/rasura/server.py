@@ -31,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-from anonymize import detect, masked_text, pieces  # noqa: E402
+from anonymize import detect, masked_text, pieces, warm  # noqa: E402
 import documents  # noqa: E402
 
 BUNDLE = Path(getattr(sys, "_MEIPASS", HERE))  # inside the packaged Mac app, files live in the bundle
@@ -142,6 +142,15 @@ def protect(text, model):
     return "\n".join(out), {placeholder: text for (_, text), placeholder in names.items()}
 
 
+def light_detector():
+    """The 12 MB multilingual name detector (spaCy) ships with the app; report whether it loads."""
+    try:
+        import xx_ent_wiki_sm  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def ollama_models():
     try:
         with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=2) as r:
@@ -175,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/status":
             models = ollama_models()
-            return self.send(200, dict(ollama=models is not None, models=models or [], host="127.0.0.1"))
+            return self.send(200, dict(ollama=models is not None, models=models or [], light=light_detector(), host="127.0.0.1"))
         if self.path == "/api/sample":
             return self.send(200, SAMPLE.read_bytes(), "application/pdf")
         if self.path.startswith("/api/jobs/"):
@@ -222,6 +231,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/zip":
                 stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
                 return self.send(200, batch_zip(request["docs"]), "application/zip", f"rasura-lote-{stamp}.zip")
+            if self.path == "/api/warm":  # load the chosen detector now, so the first document is not slower
+                threading.Thread(target=lambda: warm(None if request.get("model") == "rules" else request.get("model")),
+                                 daemon=True).start()
+                return self.send(200, dict(ok=True))
             if self.path == "/api/protect":
                 model = request.get("model")
                 text, mapping = protect(request.get("text", ""), None if model == "rules" else model)

@@ -25,7 +25,7 @@ check("review opens with highlights", await js(`document.querySelectorAll("mark"
 await js(`document.querySelector("mark").click()`); await sleep(200);
 check("click opens the card", await js(`!document.getElementById("card").hidden`));
 await js(`document.querySelector('#card [data-act="toggle"]').click()`); await sleep(200);
-check("card keeps one visible", await js(`document.querySelectorAll("mark.kept").length === 1 && document.getElementById("count-hidden").textContent === "19"`));
+check("card keeps one visible", await js(`document.querySelectorAll("mark.kept").length === 1 && +document.getElementById("count-hidden").textContent === +document.getElementById("count-total").textContent - 1`));
 await js(`document.dispatchEvent(new KeyboardEvent("keydown", {key: "j"}))`); await sleep(200);
 check("J moves to next piece", await js(`document.getElementById("position").textContent.startsWith("2/")`));
 await js(`document.dispatchEvent(new KeyboardEvent("keydown", {key: " "}))`); await sleep(200);

@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
   --osx-bundle-identifier pt.rasura.app \
   --paths "$PWD/.." --paths "$PWD" --hidden-import anonymize --hidden-import documents --hidden-import server \
   --add-data "$PWD/static:static" --add-data "$PWD/../data/document.pdf:data" \
+  --collect-all spacy --collect-all xx_ent_wiki_sm --collect-all thinc --collect-all srsly \
   --distpath dist --workpath build --specpath build \
   app.py
 echo "Pronto: $(pwd)/dist/Rasura.app"

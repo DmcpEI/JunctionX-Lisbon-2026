@@ -6,11 +6,12 @@ Precision / recall / F1 over masked words, exact lines, and the words that leake
 the submission) — leaks are what matters for privacy.
 """
 import argparse
+import re
 from pathlib import Path
 
 
 def masked(token):
-    return token.lstrip("(").startswith("*")
+    return bool(re.fullmatch(r"[^\w*]*\*[^\w*]*", token))  # "*", "*,", "(*", "#*", "<*>"
 
 
 def compare(reference, submission):

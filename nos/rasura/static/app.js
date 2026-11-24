@@ -56,26 +56,36 @@ async function api(path, options = {}) {
 const size = (bytes) => (bytes > 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
 
 // ---- header: trust badge and settings ----------------------------------------------------------------------
+const ENGINE_PT = (m) => (m === "gemma4:e4b" ? "Rigoroso · Gemma 4" : m === "spacy-xx" ? "Rápido · detetor leve"
+  : m === "rules" ? "Só regras" : m);
+function warmUp() { if (model !== "rules") api("/api/warm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model }) }).catch(() => {}); }
+
 async function loadStatus() {
   const select = $("model");
   try {
     const status = await (await api("/api/status")).json();
-    select.innerHTML = status.models.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("") +
-      `<option value="rules">Só regras (instantâneo, encontra menos)</option>`;
-    model = status.models.includes("gemma4:e4b") ? "gemma4:e4b" : status.models[0] || "rules";
+    const options = [];
+    if (status.models.includes("gemma4:e4b")) options.push(["gemma4:e4b", "Rigoroso · Gemma 4 (recomendado)"]);
+    if (status.light) options.push(["spacy-xx", "Rápido · detetor leve (40 MB)"]);
+    status.models.filter((m) => m !== "gemma4:e4b").forEach((m) => options.push([m, `Outro modelo: ${m}`]));
+    options.push(["rules", "Só regras (encontra menos)"]);
+    select.innerHTML = options.map(([v, label]) => `<option value="${escapeHtml(v)}">${escapeHtml(label)}</option>`).join("");
+    model = options[0][0];
     select.value = model;
-    $("trust").classList.toggle("bad", !status.ollama);
-    $("trust-text").textContent = status.ollama ? "Offline · neste computador" : "Offline · só regras";
-    $("model-note").textContent = status.ollama ? "Modelos maiores encontram mais dados, mas demoram mais."
-      : "O Ollama não está a correr: a análise usa só regras (encontra números, emails e moradas, mas não nomes).";
+    $("trust").classList.toggle("bad", !status.ollama && !status.light);
+    $("trust-text").textContent = "Offline · neste computador";
+    $("model-note").textContent = status.models.includes("gemma4:e4b")
+      ? "Rigoroso: encontrou todos os dados nos nossos testes (alguns segundos por página). Rápido: instantâneo e leve, mas deixa escapar cerca de 1 em cada 10 dados."
+      : "Para o modo rigoroso, instale o Ollama e o modelo gemma4:e4b. O modo rápido funciona sem nada instalado.";
+    warmUp();
   } catch {
     select.innerHTML = `<option value="rules">Só regras</option>`;
     $("trust").classList.add("bad");
     $("trust-text").textContent = "Servidor local parado";
   }
-  $("pop-model").textContent = model === "rules" ? "só regras" : model;
+  $("pop-model").textContent = ENGINE_PT(model);
 }
-$("model").addEventListener("change", (e) => { model = e.target.value; $("pop-model").textContent = model === "rules" ? "só regras" : model; });
+$("model").addEventListener("change", (e) => { model = e.target.value; $("pop-model").textContent = ENGINE_PT(model); warmUp(); });
 
 function togglePop(button, pop) {
   const open = pop.hidden;
@@ -140,7 +150,8 @@ function stageList(s, useModel) {
   const steps = [
     "A ler o documento",
     "A procurar números, contactos e moradas",
-    useModel ? `A procurar nomes e organizações com o modelo local${part}` : "Modelo local desligado: só regras",
+    !useModel ? "Sem detetor: só regras" : model === "spacy-xx" ? "A procurar nomes com o detetor leve"
+      : `A procurar nomes e organizações com o modelo local${part}`,
     "A preparar a revisão",
   ];
   return steps.map((label, k) => {
@@ -155,14 +166,14 @@ async function analyseOne(file) {
   showStage("busy");
   fromBatch = null;
   $("busy-name").textContent = file.name;
-  $("busy-meta").textContent = `${size(file.size)} · ${model === "rules" ? "só regras" : model}`;
+  $("busy-meta").textContent = `${size(file.size)} · ${ENGINE_PT(model)}`;
   const useModel = model !== "rules";
   const started = Date.now();
   let last = { stage: "queued", done: 0, total: 1 };
   const tick = () => {
     const seconds = Math.round((Date.now() - started) / 1000);
-    const left = useModel && last.stage === "model" ? Math.max(1, Math.ceil(((last.total - last.done) * 70 - (seconds % 70)) / 60)) : null;
-    $("busy-time").textContent = left ? `${seconds} s · cerca de ${left} min restante${left > 1 ? "s" : ""}` : `${seconds} s`;
+    const left = useModel && model !== "spacy-xx" && last.stage === "model" ? Math.max(5, (last.total - last.done) * 12 - (seconds % 12)) : null;
+    $("busy-time").textContent = left ? `${seconds} s · cerca de ${left} s restantes` : `${seconds} s`;
   };
   const timer = setInterval(tick, 500);
   const render = (s) => {
@@ -199,7 +210,7 @@ function openReview(result, item = null) {
   showStage("review");
   $("back-batch").hidden = !item;
   $("doc-name").textContent = state.name;
-  const engine = state.model === "regras" ? "só regras" : state.model;
+  const engine = ENGINE_PT(state.model === "regras" ? "rules" : state.model);
   $("doc-meta").textContent = `${KIND_PT[state.kind]} · ${state.lines.length} linhas · analisado em ${state.seconds} s com ${engine}`;
   $("export-label").textContent = { pdf: "Exportar PDF rasurado", scan: "Exportar PDF rasurado", docx: "Exportar Word rasurado" }[state.kind] || "Exportar texto rasurado";
   render();
@@ -388,7 +399,7 @@ function showDone(name) {
   $("done-sub").textContent = `${hidden.length} dados ocultados · ${name}`;
   const rows = [
     ["Data", new Date().toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })],
-    ["Modelo", state.model === "regras" ? "só regras" : state.model],
+    ["Modelo", ENGINE_PT(state.model === "regras" ? "rules" : state.model)],
     ["Categorias", groups.join(", ") || "—"],
     ["Mantidos visíveis", String(state.pieces.length - hidden.length)],
   ];

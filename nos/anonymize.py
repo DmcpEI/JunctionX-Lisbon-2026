@@ -25,9 +25,9 @@ Keep everything else, so the document keeps its meaning: health information (dia
 age, sex, marital status, religion, occupation title, city and region, hospital/clinic names, document dates,
 amounts, measurements, section titles and field labels."""
 
-PROMPT = """You are anonymising a Portuguese document. {policy}
-An organisation a person works for or studies at (a company with Lda. or S.A., a school, a faculty, or a hospital
-when it is someone's workplace) is "employer or school"; mask its full name.
+PROMPT = """You are anonymising a document; it may be in any language. {policy}
+An organisation a person works for or studies at (a company such as Lda., S.A., Ltd, GmbH, SARL or S.L., a school, a
+faculty, or a hospital when it is someone's workplace) is "employer or school"; mask its full name.
 
 Return JSON: {{"mask": [{{"line": <line number>, "text": "<exact text copied from that line>", "why": "<category>"}}]}}.
 Copy "text" exactly as it appears: only the identifying words themselves (a name, a street, a number), never a field
@@ -43,8 +43,8 @@ SCHEMA = {"type": "object", "required": ["mask"], "properties": {"mask": {"type"
     "type": "object", "required": ["line", "text", "why"], "properties": {
         "line": {"type": "integer"}, "text": {"type": "string"}, "why": {"type": "string", "enum": CATEGORIES}}}}}}
 CHECKS = {  # cheap sanity checks per category, so a confused model cannot mask ordinary words
-    "person name": lambda t: all(w[:1].isupper() or w in ("de", "da", "das", "do", "dos", "e") for w in t.split()),
-    "date of birth": lambda t: bool(re.search(r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2} de [a-zç]+ de \d{4}", t)),
+    "person name": lambda t: not re.search(r"\d", t),  # lower-case names (chats) are allowed: recall first
+    "date of birth": lambda t: bool(re.search(r"\b(?:19|20)\d{2}\b", t)),
 }
 MAX_WORDS = 8  # an identifier is short; longer pieces are sentences the model should not have returned
 
@@ -52,20 +52,43 @@ RULES = [
     ("email", r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
     ("iban", r"\b[A-Z]{2}\d{2}(?:\s?[\dA-Z]{4}){3,7}(?:\s?[\dA-Z]{1,4})?\b"),
     ("ip address", r"\b\d{1,3}(?:\.\d{1,3}){3}\b"),
-    ("phone", r"\+?351[\s]?\d{3}[\s]?\d{3}[\s]?\d{3}|\b9\d{2}\s?\d{3}\s?\d{3}\b|\b2\d{2}\s?\d{3}\s?\d{3}\b"),
+    ("phone", r"\+\d{1,3}(?:[\s-]?\d{1,4}){2,5}\b|\b0\d{1,4}(?:[\s-]\d{2,8}){1,4}\b"  # international / national
+              r"|\b[29]\d{2}\s?\d{3}\s?\d{3}\b"),
     ("card", r"\b\d{4}(?:[\s-]\d{4}){3}\b"),
     ("citizen card", r"\b\d{8}[-\s]?\d[A-Z]{2}\d\b"),
-    ("date of birth", r"\b\d{2}/\d{2}/\d{4}\b"),
-    ("card expiry", r"(?<=validade )\d{2}/\d{2}\b"),
+    ("date of birth", r"\b\d{1,2}[/.]\d{1,2}[/.](?:19\d{2}|200\d|201[0-2])\b"),  # old dates only: document dates stay
+    ("card expiry", r"(?<=validade )\d{2}/\d{2}\b|(?<=expiry )\d{2}/\d{2}\b"),
     ("cvv", r"(?<=CVV )\d{3,4}\b"),
     ("id number", r"(?<=NIF: )\d{9}\b|(?<=Social: )\d{11}\b|(?<=nº )\d{6,}\b"),
     ("code", r"\b[A-Z]{2,}(?:-[A-Z0-9]+)*-\d[\w-]*\b|\b\d{4,}-[A-Z]{2}\b"),
-    ("postal code", r"\b\d{4}-\d{3}\b"),
-    ("street", r"\b(?:Rua|Avenida|Av\.|Travessa|Largo|Praça|Estrada|Alameda|Calçada|Beco|Urbanização|Bairro)"
-               r"(?:\s+(?:d[aoe]s?|de|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\w.]*))+(?:,\s*\d+[A-Za-z]?\b)?"),
+    ("national id", r"\b\d{8}[A-Z]\b|\b[A-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b"  # ES DNI, UK NI
+                    r"|\b[12]\s?\d{2}\s?\d{2}\s?\d{2}\s?\d{3}\s?\d{3}\s?\d{2}\b|\b\d{2}-\d{2}-\d{2}\b"),  # FR NIR, UK sort code
+    ("postal code", r"\b\d{4}-\d{3}\b|\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}\b|\b\d{5}(?=\s+[A-ZÀ-Ý])"),  # PT, UK, 5-digit + town
+    ("street", r"(?:\b\d+[a-z]?,?\s+)?\b(?:Rua|Avenida|Av\.|Travessa|Largo|Praça|Estrada|Alameda|Calçada|Beco|Urbanização"
+               r"|Bairro|Calle|Plaza|Paseo|Camino|Carrer|[Rr]ue|[Aa]venue|[Bb]oulevard|[Cc]hemin|[Pp]lace|[Ii]mpasse|Via|Viale"
+               r"|Piazza|Corso)(?:\s+(?:d[aoe]s?|de|del|la|las|los|du|des|di|della|[A-ZÁÉÍÓÚÂÊÔÃÕÇÀÈÌÒÙ][\w.]*))+"
+               r"(?:,\s*\d+[A-Za-z]?\b)?"
+               r"|\b\d+[A-Za-z]?\s+(?:[A-Z][a-z]+\s+){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Close|Drive|Way|Court"
+               r"|Crescent|Terrace|Gardens)\b"  # English: number first
+               r"|\b[A-ZÄÖÜ][a-zäöüß]+(?:straße|strasse|weg|platz|allee|gasse|ring|damm)\s+\d+[a-z]?\b"),  # German
     ("long number", r"(?<![\w/.,-])\d{6,}(?![\w/,-])|\b\d{3}(?:\s\d{3}){2}\b"),  # IDs; amounts and years are shorter
+    # contextual rules: group 1 is the piece to hide
+    ("date of birth", r"(?i:nascimento|nascid[oa](?: a| em)?|born(?: on)?|DOB|n[ée]e? le|geboren am|nacimiento|nacid[oa] el)"
+                      r"\W{0,3}(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}\.? (?:de )?[a-zçéû]+ (?:de )?\d{4})"),
+    ("id number", r"(?i:n\.?º|no\.|nr\.|number|número|cédula(?: profissional)?|passaporte|passport|pasaporte|licen[cs]e"
+                  r"|carta de condução|extens[ãa]o|ext\.|terminado em|ending in|interno|mecanográfico|utente|cliente|processo)"
+                  r"\s*[:#]?\s*([A-Z]{0,3}-?\d[\w/.-]{3,}|\d{4})(?=[\s.,;)]|$)"),
+    ("online handle or ip address", r"(?<![\w.])(@\w{3,})|(?i:utilizador|username|user|login|usuario)(?:\s+\w+){0,2}\s*[:#]?\s*([\w.]*\d[\w.]*)"),
+    ("employer or school", r"\b((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\w&'-]*\s+){0,4}[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\w&'-]*,?\s+"
+                           r"(?:Lda|S\.A|SA|Ltd|GmbH|SARL|S\.L|Inc|LLC|AG)\b\.?)"
+                           r"|\b((?:Escola|Faculdade|Universidade|Instituto|Colégio|Agrupamento|University|School|College"
+                           r"|Universidad|Colegio|Université|École|Lycée|Universität|Schule|Gymnasium)"
+                           r"(?:\s+(?:d[aoe]s?|de|del|of|du|des|der|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\w'-]*))+)"),
+    ("street or door number", r"\b((?:Apt|Apto|Apartamento|Flat|Piso|Lote|lote|Andar|Étage)\.?\s+\w+"
+                              r"|\d{1,2}\.?º\s+(?:Esq|Dto|Frente|Dir|[A-Z])\b\.?)"),
 ]
-TITLES = {"Dr", "Dra", "Sr", "Sra", "D", "Eng", "Prof"}
+TITLES = {"Dr", "Dra", "Sr", "Sra", "D", "Eng", "Prof", "Mr", "Mrs", "Ms", "Herr", "Frau", "Mme", "Señor", "Señora",
+          "Médica", "Médico", "Enf", "PC"}
 
 
 def extract(pdf):
@@ -79,12 +102,46 @@ def extract(pdf):
 
 def ask(model, lines, host="http://localhost:11434"):
     numbered = "\n".join(f"{i + 1}: {line}" for i, line in enumerate(lines))
-    body = dict(model=model, stream=False, think=False, format=SCHEMA, options=dict(temperature=0, num_ctx=8192),
+    # Schema-constrained JSON with full key names: slower to generate than compact formats, but it missed the fewest
+    # words in our tests (compact keys: ~40% faster, 5x more misses on the multilingual test)
+    body = dict(model=model, stream=False, think=False, format=SCHEMA, keep_alive="30m", options=dict(temperature=0, num_ctx=8192),
                 messages=[dict(role="user", content=PROMPT.format(policy=POLICY, lines=numbered))])
     request = urllib.request.Request(f"{host}/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=600) as response:
         content = json.loads(response.read())["message"]["content"]
     return json.loads(content).get("mask", [])  # a list of dicts, per SCHEMA
+
+
+_LOADED = {}  # detectors stay in memory between documents
+NER = {  # engine name -> (spaCy model, {entity label: category}); ~40 MB, multilingual, ~10 ms per document
+    "spacy-xx": ("xx_ent_wiki_sm", {"PER": "person name"}),
+}
+
+
+def ner(engine, lines):
+    """Names from a non-generative detector: it can only mark text that is really there."""
+    name, labels = NER[engine]
+    if name not in _LOADED:
+        import spacy
+        _LOADED[name] = spacy.load(name)
+
+    def keep(i, e):  # a field label ("Cartão de Cidadão:") is not a name; titles are not part of it
+        text = re.sub(rf"^(?:(?:{'|'.join(TITLES)})\.?\s+)+", "", e.strip())
+        at = lines[i].find(text)
+        return text if text and not lines[i][at + len(text):].lstrip().startswith(":") else None
+    return [dict(line=i + 1, text=t, why=labels[e.label_], source="ner") for i, doc in enumerate(_LOADED[name].pipe(lines))
+            for e in doc.ents if e.label_ in labels and (t := keep(i, e.text))]
+
+
+def warm(model, host="http://localhost:11434"):
+    """Load a detector before the first document: NER models into memory, an Ollama model into the GPU."""
+    for engine in (model or "").split("+"):
+        if engine in NER:
+            ner(engine, ["Ana Silva"])
+        elif engine and engine != "rules":
+            body = json.dumps(dict(model=engine, prompt="", keep_alive="30m")).encode()
+            urllib.request.urlopen(urllib.request.Request(f"{host}/api/generate", body, {"Content-Type": "application/json"}),
+                                   timeout=120).read()
 
 
 def spans(line, pieces):
@@ -118,20 +175,26 @@ def detect(lines, model=None, progress=None):
     may raise to cancel."""
     progress = progress or (lambda *a: None)
     progress("rules", 0, 1)
-    found = [dict(line=i + 1, text=m.group(), why=name, source="rule")
-             for i, line in enumerate(lines) for name, rx in RULES for m in re.finditer(rx, line)]
-    parts = range(0, len(lines), CHUNK) if model else []
+    found = [dict(line=i + 1, text=text, why=name, source="rule")
+             for i, line in enumerate(lines) for name, rx in RULES for m in re.finditer(rx, line)
+             if (text := next((g for g in m.groups() if g), None) if m.re.groups else m.group())]
     items = []
-    for k, start in enumerate(parts):
-        progress("model", k, len(parts))
-        items += [{**item, "line": int(item.get("line", 0)) + start} for item in ask(model, lines[start:start + CHUNK])]
+    for engine in (model or "").split("+"):  # "spacy-xx", an Ollama model such as "gemma4:e4b", or both: "spacy-xx+gemma4:e4b"
+        if engine in NER:
+            progress("model", 0, 1)
+            items += ner(engine, lines)
+        elif engine and engine != "rules":  # an Ollama model, read in parts
+            parts = range(0, len(lines), CHUNK)
+            for k, start in enumerate(parts):
+                progress("model", k, len(parts))
+                items += [{**item, "line": int(item.get("line", 0)) + start} for item in ask(engine, lines[start:start + CHUNK])]
     progress("review", 0, 1)
     for item in items:
         n = int(item.get("line", 0))
         text = str(item.get("text", "")).strip()
         if (1 <= n <= len(lines) and text and ":" not in text and len(text.split()) <= MAX_WORDS
                 and item.get("why") in CATEGORIES and CHECKS.get(item["why"], bool)(text) and spans(lines[n - 1], [text])):
-            found.append(dict(line=n, text=text, why=item["why"], source="llm"))
+            found.append(dict(line=n, text=text, why=item["why"], source=item.get("source", "llm")))
     # consistency: a surname masked once is masked wherever it appears alone later ("O Sr. Branco")
     names = {w.strip(".,;:()") for f in found if f["why"] == "person name" for w in f["text"].split()}
     names = {w for w in names if len(w) >= 3 and w[0].isupper() and w not in TITLES}

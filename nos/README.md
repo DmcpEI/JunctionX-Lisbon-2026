@@ -25,8 +25,8 @@ runs in Ollama on the same machine, and the interface uses no external fonts or 
 ![AI gateway](rasura/screenshot-ai.png)
 
 ### Install and run
-    cd nos && uv venv .venv && uv pip install -r requirements.txt     # PyMuPDF, python-docx, Apple Vision, pywebview
-    ollama pull gemma4:e4b                                            # optional: without it, rules only
+    cd nos && uv venv .venv && uv pip install -r requirements.txt     # PyMuPDF, python-docx, Apple Vision, pywebview, spaCy
+    ollama pull gemma4:e4b                                            # optional: Rigoroso mode (without it: Rápido)
     .venv/bin/python rasura/server.py                                 # browser: http://127.0.0.1:8765  (#exemplo, #lote, #ia)
     .venv/bin/python rasura/app.py                                    # native window
     uv pip install pyinstaller && rasura/build_mac.sh                 # one-click rasura/dist/Rasura.app (~140 MB)
@@ -46,7 +46,44 @@ document to Gemini, which rewrote it, then repaired the `*` counts in code. Here
 fixed-format identifiers are caught by rules, a small local model (Ollama) only *lists* the pieces to hide, and code
 does the masking, so the layout cannot drift.
 
-## Results (24 Nov 2026, MacBook M3 Pro)
+## Speed, size and accuracy (24 Nov 2026)
+Two modes in the app, both fully local and multilingual:
+- **Rigoroso** (default when installed): rules + **Gemma 4 e4b** through Ollama (9.5 GB). Kept loaded between
+  documents and warmed up when the app opens, which took a 2-page document from ~70 s (cold) to ~9–13 s.
+- **Rápido**: rules + **spaCy `xx_ent_wiki_sm`** (~40 MB installed, multilingual names), ~10 ms per document; bundled in the Mac
+  app, so it works with nothing else installed.
+
+`data/heldout3/` (8 documents in Portuguese, English, Spanish, French and German, 170 hidden words) was written before
+this comparison and used only to measure, not to tune. Development sets: the NOS document, held-out 1 and 2.
+
+| Engine (with the rules) | Size | Test recall | Test precision | Words leaked (of 170) | Time per document |
+|---|---|---|---|---|---|
+| Rules only | 0 | 0.602 | 1.000 | 66 | instant |
+| **spaCy multilingual (Rápido)** | **~40 MB** | **0.916** | **0.981** | **14** | **~0.01 s** |
+| GLiNER multi-PII | needs PyTorch | 0.904 | 0.962 | 16 | 0.9 s |
+| GLiNER + organisations | same | 0.928 | 0.828 | 12 | 0.6 s |
+| Gemma 4 e2b | 7.5 GB | 0.861 | 0.812 | 23 | 1.2 s |
+| spaCy + Gemma 4 e2b | | 0.982 | 0.823 | 3 | 1.1 s |
+| Qwen 3.5 4B | 4.0 GB | 0.964 | 0.920 | 6 | 9.5 s |
+| Qwen3 4B · Ministral 3B · Qwen 3.5 2B · Phi-4 mini | 2.5–3.1 GB | 0.934 · 0.867 · 0.843 · 0.590 | | 11 · 22 · 26 · 68 | 2–8 s |
+| **Gemma 4 e4b (Rigoroso)** | **9.5 GB** | **1.000** | **0.960** | **0** | **~3 s** (2-page doc ~9–13 s) |
+
+(The smaller LLM rows were measured before the last rule changes; Llama 3.2 3B never finished the NOS document.)
+
+What did not help:
+- Blanking what the rules already found before asking the model: same speed, slightly lower recall.
+- Asking for a compact answer (one line per piece, or JSON with one-letter keys): 1.7–2.7x fewer tokens and up to 40%
+  faster, but 5x more missed words on the test set. Almost all of Gemma's time is spent *writing* the answer
+  (~1,200 tokens at ~135 tokens/s for the NOS document; reading it takes ~0 s).
+
+Known limits of the Rápido mode on the test set: chat speaker names written as "Name Surname:" (the filter that
+drops field labels like "Cartão de Cidadão:" also drops them), a former employer, and a UK licence plate.
+Rules added on the development sets: international phone formats, ES/UK/FR national IDs, UK/5-digit postal codes,
+street names in PT/ES/FR/IT/EN/DE, dates of birth by context ("nascido a", "born", "geboren am"…), numbers after an ID
+keyword (cédula, passport, n.º interno…), @handles, companies with a legal suffix, schools/universities, flat and
+floor details.
+
+## Earlier results (24 Nov 2026, MacBook M3 Pro)
 
 `data/reference.txt` is our answer for the NOS document, following the written policy in `anonymize.py`.
 `data/heldout/` holds 6 more fictitious documents (discharge letter, work contract, bank complaint, police report,
