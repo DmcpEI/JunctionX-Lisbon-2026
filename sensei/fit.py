@@ -25,7 +25,7 @@ def rule(x, e, f):
 
 
 def fit_rule(xs, ys):
-    grid = np.linspace(0, 1, 41)
+    grid = np.linspace(0, 1.5, 61)
     return max(((sum(points(rule(x, e, f), y) for x, y in zip(xs, ys)), e, f) for e in grid for f in grid if f >= e))[1:]
 
 
@@ -33,16 +33,33 @@ def table(split):
     index = json.loads((split / "index.json").read_text())
     features = json.loads((split / "features-sam3.json").read_text())
     truth = json.loads(Path(__file__).with_name("data").joinpath("validation-annotations.json").read_text())
+    references = area_references()
     rows = []
     for s in index:
         t = truth.get(s["camera"], {}).get(s["image"], {}).get(s["area_id"])
         if t:
-            rows.append((s, features[s["id"]], t))
+            f = features[s["id"]]
+            for group, ref in references.get(s["area_id"], {}).items():
+                f[group]["relative"] = f[group]["coverage"] / max(ref["coverage"], 1e-3)
+                f[group]["relative_count"] = f[group]["count"] / max(ref["count"], 1)
+            rows.append((s, f, t))
     return rows
 
 
+def area_references(train=Path("work/train"), q=90):
+    """Each area's own 'full': the 90th percentile of its coverage and count over the training day (no labels needed)."""
+    if not (train / "features-sam3.json").exists():
+        return {}
+    features = json.loads((train / "features-sam3.json").read_text())
+    by_area = {}
+    for s in json.loads((train / "index.json").read_text()):
+        by_area.setdefault(s["area_id"], []).append(features[s["id"]])
+    return {area: {g: {k: float(np.percentile([f[g][k] for f in fs], q)) for k in ("coverage", "count")}
+                   for g in fs[0]} for area, fs in by_area.items()}
+
+
 def vector(f):
-    return [f[g][k] for g in ("specific", "generic", "all") for k in ("coverage", "count", "unit")]
+    return [v for g in ("specific", "generic", "all") for k, v in f[g].items()]
 
 
 def main():
@@ -57,15 +74,15 @@ def main():
     for level in LEVELS:
         print(f"  '{level}' everywhere: {sum(points(level, y) for y in ys)}")
     for group in ("specific", "generic", "all"):
-        preds = [None] * len(rows)
-        for cam in cameras:
-            train = [i for i, (s, _, _) in enumerate(rows) if s["camera"] != cam]
-            e, f = fit_rule([rows[i][1][group]["coverage"] for i in train], [ys[i] for i in train])
-            for i, (s, feat, _) in enumerate(rows):
-                if s["camera"] == cam:
-                    preds[i] = rule(feat[group]["coverage"], e, f)
-        print(f"coverage rule ({group}), leave-one-camera-out: {sum(points(p, y) for p, y in zip(preds, ys))}"
-              f"  | fitted on all (optimistic): {fit_rule([r[1][group]['coverage'] for r in rows], ys)}")
+        for kind in [k for k in ("coverage", "relative", "relative_count") if k in rows[0][1][group]]:
+            preds = {}
+            for cam in cameras:
+                train = [i for i, (s, _, _) in enumerate(rows) if s["camera"] != cam]
+                e, f = fit_rule([rows[i][1][group][kind] for i in train], [ys[i] for i in train])
+                preds.update({i: rule(feat[group][kind], e, f) for i, (s, feat, _) in enumerate(rows) if s["camera"] == cam})
+            e, f = fit_rule([r[1][group][kind] for r in rows], ys)
+            print(f"{kind} rule ({group}), leave-one-camera-out: {sum(points(preds[i], y) for i, y in enumerate(ys))}"
+                  f"  | fitted on all (optimistic): {sum(points(rule(r[1][group][kind], e, f), y) for r, y in zip(rows, ys))}")
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.linear_model import LogisticRegression
     X, Y = np.array([vector(f) for _, f, _ in rows]), np.array([LEVELS.index(y) for y in ys])
@@ -79,7 +96,7 @@ def main():
             proba[:, model.classes_] = model.predict_proba(X[test])
             pred = (proba @ PAYOFF.T).argmax(1)  # expected Sensei points per predicted level
             total += sum(points(LEVELS[p], LEVELS[y]) for p, y in zip(pred, Y[test]))
-        print(f"{name} on 9 mask features, leave-one-camera-out: {total}")
+        print(f"{name} on {X.shape[1]} mask features, leave-one-camera-out: {total}")
 
 
 if __name__ == "__main__":

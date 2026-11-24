@@ -4,24 +4,34 @@ Goal: beat ShelfCue (374/578 on validation) with something that runs on a laptop
 Reference: the winner (527/578) reportedly distilled SAM 3 into YOLO and set empty/half/full with thresholds outside the
 model. Their public repo (Fast---Fresh) only shows an unscored SAM 3 area-coverage pipeline with default thresholds.
 
-## Status (paused 12 Oct 2026)
-- `data/`: planogram, brief, train ZIP (181 images), validation ZIP + Sensei's `validation-annotations.json` (289 areas),
-  our 344 stock labels and 435 strict product labels, English product names for prompts.
-- `crops.py`: done; `work/train` (1,962 crops) and `work/validation` (304) are cut.
-- `score.py`: Sensei's scoring.
-- `teacher.py`: SAM 3 (weights in `~/models/sam3`, transformers format) on Apple MPS, 2.7 s per crop with 4 prompts
-  (product name, fruit, vegetable, bag). Validation: 125 / 304 crops done; resumable.
-- `features.py` (mask coverage / count / unit size) and `fit.py` (leave-one-camera-out fit on Sensei's labels): written, not yet run.
+## Result so far (24 Nov 2026): 353 / 578, honest, CPU only
 
-## Facts that set the plan
-- Validation: 145 full / 108 half / 36 empty; only 4 of 289 areas non-compliant, so always-compliant already gives 277
-  identification points. The winner's 527 implies ~240 / 289 stock points; ShelfCue got ~97.
-- Our 3 MB YOLO-cls alone scores 61 stock points on validation (90 with thresholds tuned on validation itself).
-- Sensei calls "full" more generously than our labels (see ShelfCue `docs/RESULTS.md`), so the thresholds must match
-  Sensei's definition; evaluate honestly with leave-one-camera-out.
+| Approach (nothing tuned on Sensei's validation labels unless said) | Stock pts / 289 | Total / 578 |
+|---|---|---|
+| ShelfCue at the hackathon (27B VLM + YOLO, frozen) | 34 | 311 |
+| SAM 3 mask coverage, thresholds fitted leave-one-camera-out on validation | -34 | 243 |
+| SAM 3 coverage relative to each area's own "full" (90th pct over the training day), same CV | 45 | 322 |
+| Classifier on all SAM 3 mask features + "room for one more item", same CV | 54 / 60 | ~334 |
+| Old 3 MB YOLO recalibrated on validation, same CV | 95 | 372 |
+| **3 MB YOLO11n-cls trained on 600 crops relabelled with Sensei's rule, uniform prior + cost-aware decision** | **76** | **353** |
+| Same YOLO trained on our old 344 labels | 47 | 324 |
 
-## Next
-1. `python teacher.py work/validation` (finish), `python features.py work/validation`, `python fit.py work/validation`
-   -> does mask coverage predict Sensei's levels?
-2. If yes: `python teacher.py work/train` (~90 min), distil into YOLO11n-seg on the SAM 3 masks, same features from
-   the student, thresholds fitted outside the model, CPU timing.
+Identification: always compliant (only 4 of 289 areas are non-compliant) = 277.
+
+### What Sensei's labels mean (from the crop sheets)
+- **empty** = nothing left at all; one melon / one bag left is still **half**.
+- **full** = the tray floor is covered; small gaps between round items are fine (4 melons in a tray = full).
+- **half** = visible free floor, empty slots in the egg tray or bare cardboard where at least one more item fits.
+- Our hackathon labels called visible gaps "half" and a few items "empty", so the model under-called full.
+
+### Labels
+- `data/sensei-rule-labels.json`: 600 training crops (our 344 + 256 more, 235 of them evening), labelled with the rule
+  above. Blind check on 60 validation crops: 49/60 agree with Sensei (82%); these 60 are listed in
+  `data/calibration-ids.json` and the score on the other 229 is the same per area (60 pts / 229).
+- Sensei's own labels flip between the two evening shots of the same area in 36 of 137 cases (19:00 vs 20:00),
+  so ~95% agreement (what 527 needs) looks out of reach for any honest method.
+
+### Run
+    python crops.py data/train.zip work/train && python crops.py data/validation.zip work/validation
+    python train_cls.py data/sensei-rule-labels.json --name sensei-rule      # ~5 min on a laptop CPU
+SAM 3 experiments: `teacher.py` (weights in `~/models/sam3`, 2.7 s/crop on Apple MPS), `features.py`, `room.py`, `fit.py`.
