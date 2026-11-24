@@ -1,5 +1,26 @@
 # NOS rematch — anonymisation with local models only
 
+## Rasura: the product
+A local web app on top of the engine below. Nothing leaves the computer: the server listens on 127.0.0.1 and the
+model runs in Ollama on the same machine.
+
+1. **Rasurar documento**: drop a PDF or text file; every piece of personal data is highlighted by type (names,
+   contacts, addresses, numbers, organisations) with where it came from (rule, local model, repeated name). Click a
+   highlight to keep it visible, select text to hide more, preview "como vai ficar", then export:
+   - a **redacted PDF**: the text under each box is removed from the file (PyMuPDF redaction), metadata cleared;
+   - the masked text in the NOS format (`*` per word);
+   - an **audit log**: what was hidden, by which rule/model, and what the reviewer kept, without the hidden data
+     itself (only its length and a short fingerprint).
+2. **Perguntar à IA com segurança**: paste text, get a version with placeholders (`[PESSOA_1]`, `[NUMERO_1]`…) to
+   send to ChatGPT/Gemini, then paste the answer back and the real data is restored. The mapping lives only in the
+   browser tab.
+
+    python rasura/server.py          # http://127.0.0.1:8765  (needs PyMuPDF; Ollama optional: rules-only mode)
+    open "http://127.0.0.1:8765/#exemplo"   # opens straight on the NOS example document
+
+![Review screen](rasura/screenshot-review.png)
+
+
 Task (`data/problem_and_eval.md`, from NOS's MIT template): replace every word of personal data in
 `data/document.pdf` with one `*`, keep the layout, drop empty lines. NOS scored submissions against a secret
 `target.txt` (a GitHub Actions secret), so the official answer is not public.
@@ -42,6 +63,8 @@ or 3-3-3 groups), and a clearer instruction for employers/schools.
 Qwen 3.5 4b with v2: 0.980 / 0.890 / 0.884. Gemma runs vary by about ±0.01 F1 between runs even at temperature 0.
 Remaining v2 leaks on held-out 2: a date of birth written in words, a court case number, "lote", a phone extension.
 Held-out 2 has now been seen, so the next change needs a third set.
+Later (while building Rasura): a rule for Portuguese street names (Rua, Avenida, Travessa, Largo…) after the model
+missed one in a short chat text; benchmark after it: NOS 1.000, held-out 1 0.940 (5 leaked), held-out 2 0.919 (8).
 
 ## Run
     ollama pull gemma4:e4b

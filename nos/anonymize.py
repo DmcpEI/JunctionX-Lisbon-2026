@@ -61,6 +61,8 @@ RULES = [
     ("id number", r"(?<=NIF: )\d{9}\b|(?<=Social: )\d{11}\b|(?<=nº )\d{6,}\b"),
     ("code", r"\b[A-Z]{2,}(?:-[A-Z0-9]+)*-\d[\w-]*\b|\b\d{4,}-[A-Z]{2}\b"),
     ("postal code", r"\b\d{4}-\d{3}\b"),
+    ("street", r"\b(?:Rua|Avenida|Av\.|Travessa|Largo|Praça|Estrada|Alameda|Calçada|Beco|Urbanização|Bairro)"
+               r"(?:\s+(?:d[aoe]s?|de|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\w.]*))+(?:,\s*\d+[A-Za-z]?\b)?"),
     ("long number", r"(?<![\w/.,-])\d{6,}(?![\w/,-])|\b\d{3}(?:\s\d{3}){2}\b"),  # IDs; amounts and years are shorter
 ]
 TITLES = {"Dr", "Dra", "Sr", "Sra", "D", "Eng", "Prof"}
@@ -107,6 +109,52 @@ def mask(line, ranges):
     return " ".join(words)
 
 
+def detect(lines, model=None):
+    """Pieces to hide: [{line (1-based), text, why, source}] from rules, the local model (if given) and the consistency
+    pass. The model only lists pieces; nothing is rewritten."""
+    found = [dict(line=i + 1, text=m.group(), why=name, source="rule")
+             for i, line in enumerate(lines) for name, rx in RULES for m in re.finditer(rx, line)]
+    for item in ask(model, lines) if model else []:
+        n = int(item.get("line", 0))
+        text = str(item.get("text", "")).strip()
+        if (1 <= n <= len(lines) and text and ":" not in text and len(text.split()) <= MAX_WORDS
+                and item.get("why") in CATEGORIES and CHECKS.get(item["why"], bool)(text) and spans(lines[n - 1], [text])):
+            found.append(dict(line=n, text=text, why=item["why"], source="llm"))
+    # consistency: a surname masked once is masked wherever it appears alone later ("O Sr. Branco")
+    names = {w.strip(".,;:()") for f in found if f["why"] == "person name" for w in f["text"].split()}
+    names = {w for w in names if len(w) >= 3 and w[0].isupper() and w not in TITLES}
+    for i, line in enumerate(lines):
+        for name in names:
+            found += [dict(line=i + 1, text=name, why="person name", source="consistency")
+                      for _ in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", line)]
+    return found
+
+
+def pieces(lines, found):
+    """Each occurrence as a character range: [{id, line, start, end, text, why, source}], overlaps merged."""
+    by_line = {}
+    for f in found:
+        for a, b in spans(lines[f["line"] - 1], [f["text"]]):
+            by_line.setdefault(f["line"], []).append([a, b, f["why"], f["source"]])
+    out = []
+    for n in sorted(by_line):
+        merged = []
+        for a, b, why, source in sorted(by_line[n]):
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b, why, source])
+        out += [dict(id=len(out) + k, line=n, start=a, end=b, text=lines[n - 1][a:b], why=why, source=source)
+                for k, (a, b, why, source) in enumerate(merged)]
+    return out
+
+
+def masked_text(lines, chosen):
+    """NOS output format: every word of a chosen piece becomes one `*`, punctuation kept."""
+    return "\n".join(mask(line, [(c["start"], c["end"]) for c in chosen if c["line"] == i + 1])
+                     for i, line in enumerate(lines)) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pdf", type=Path)
@@ -115,28 +163,12 @@ def main():
     parser.add_argument("--no-llm", action="store_true", help="rules only")
     args = parser.parse_args()
     lines = extract(args.pdf)
-    found = [dict(line=i + 1, text=m.group(), why=name, source="rule")
-             for i, line in enumerate(lines) for name, rx in RULES for m in re.finditer(rx, line)]
     started = time.perf_counter()
-    if not args.no_llm:
-        for item in ask(args.model, lines):
-            n = int(item.get("line", 0))
-            text = str(item.get("text", "")).strip()
-            if (1 <= n <= len(lines) and text and ":" not in text and len(text.split()) <= MAX_WORDS
-                    and item.get("why") in CATEGORIES and CHECKS.get(item["why"], bool)(text) and spans(lines[n - 1], [text])):
-                found.append(dict(line=n, text=item["text"], why=item.get("why", ""), source="llm"))
+    found = detect(lines, None if args.no_llm else args.model)
     seconds = round(time.perf_counter() - started, 1)
-    # consistency: a surname masked once is masked wherever it appears alone later ("O Sr. Branco")
-    names = {w.strip(".,;:()") for f in found if f["why"] == "person name" for w in f["text"].split()}
-    names = {w for w in names if len(w) >= 3 and w[0].isupper() and w not in TITLES}
-    for i, line in enumerate(lines):
-        for name in names:
-            found += [dict(line=i + 1, text=name, why="person name", source="consistency")
-                      for _ in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", line)]
-    output = [mask(line, spans(line, [f["text"] for f in found if f["line"] == i + 1])) for i, line in enumerate(lines)]
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "submission.txt").write_text("\n".join(output) + "\n")
-    (args.out / "report.json").write_text(json.dumps(dict(model=None if args.no_llm else args.model, llm_seconds=seconds,
+    (args.out / "submission.txt").write_text(masked_text(lines, pieces(lines, found)))
+    (args.out / "report.json").write_text(json.dumps(dict(model=None if args.no_llm else args.model, seconds=seconds,
                                                           masked=found), ensure_ascii=False, indent=1) + "\n")
     print(f"{len(found)} pieces masked ({sum(f['source'] == 'llm' for f in found)} from the LLM, {seconds}s) -> {args.out}")
 
