@@ -169,32 +169,43 @@ def mask(line, ranges):
 CHUNK = 60  # lines per model call; long documents are read in parts (the NOS document is one part)
 
 
-def detect(lines, model=None, progress=None):
+def detect(lines, model=None, progress=None, partial=None):
     """Pieces to hide: [{line (1-based), text, why, source}] from rules, the local model (if given) and the consistency
     pass. The model only lists pieces; nothing is rewritten. progress(stage, done, total) is called between steps and
-    may raise to cancel."""
+    may raise to cancel; partial(found) gets what is known so far (after the rules, then after each part the model
+    reads), for showing the document while it is analysed."""
     progress = progress or (lambda *a: None)
+    partial = partial or (lambda found: None)
     progress("rules", 0, 1)
     found = [dict(line=i + 1, text=text, why=name, source="rule")
              for i, line in enumerate(lines) for name, rx in RULES for m in re.finditer(rx, line)
              if (text := next((g for g in m.groups() if g), None) if m.re.groups else m.group())]
-    items = []
+    partial(found)
+
+    def accept(items):  # the model's suggestions that hold up: on a real line, the text really there, plausible
+        out = []
+        for item in items:
+            n = int(item.get("line", 0))
+            text = str(item.get("text", "")).strip()
+            if (1 <= n <= len(lines) and text and ":" not in text and len(text.split()) <= MAX_WORDS
+                    and item.get("why") in CATEGORIES and CHECKS.get(item["why"], bool)(text) and spans(lines[n - 1], [text])):
+                out.append(dict(line=n, text=text, why=item["why"], source=item.get("source", "llm")))
+        return out
+
+    accepted = []
     for engine in (model or "").split("+"):  # "spacy-xx", an Ollama model such as "gemma4:e4b", or both: "spacy-xx+gemma4:e4b"
         if engine in NER:
             progress("model", 0, 1)
-            items += ner(engine, lines)
+            accepted += accept(ner(engine, lines))
+            partial(found + accepted)
         elif engine and engine != "rules":  # an Ollama model, read in parts
             parts = range(0, len(lines), CHUNK)
             for k, start in enumerate(parts):
                 progress("model", k, len(parts))
-                items += [{**item, "line": int(item.get("line", 0)) + start} for item in ask(engine, lines[start:start + CHUNK])]
+                accepted += accept([{**item, "line": int(item.get("line", 0)) + start} for item in ask(engine, lines[start:start + CHUNK])])
+                partial(found + accepted)
     progress("review", 0, 1)
-    for item in items:
-        n = int(item.get("line", 0))
-        text = str(item.get("text", "")).strip()
-        if (1 <= n <= len(lines) and text and ":" not in text and len(text.split()) <= MAX_WORDS
-                and item.get("why") in CATEGORIES and CHECKS.get(item["why"], bool)(text) and spans(lines[n - 1], [text])):
-            found.append(dict(line=n, text=text, why=item["why"], source=item.get("source", "llm")))
+    found += accepted
     # consistency: a surname masked once is masked wherever it appears alone later ("O Sr. Branco")
     names = {w.strip(".,;:()") for f in found if f["why"] == "person name" for w in f["text"].split()}
     names = {w for w in names if len(w) >= 3 and w[0].isupper() and w not in TITLES}

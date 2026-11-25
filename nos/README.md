@@ -30,7 +30,7 @@ runs in Ollama on the same machine, and the interface uses no external fonts or 
     .venv/bin/python rasura/server.py                                 # browser: http://127.0.0.1:8765  (#exemplo, #lote, #ia)
     .venv/bin/python rasura/app.py                                    # native window
     uv pip install pyinstaller && rasura/build_mac.sh                 # one-click rasura/dist/Rasura.app (~140 MB)
-    node rasura/tests/smoke.mjs                                       # 12 interface checks in headless Chrome
+    node rasura/tests/smoke.mjs                                       # 13 interface checks in headless Chrome
 
 Design follows a short research brief (Redactable, CaseGuard, Tonic Textual, Private AI, Presidio demo, NN/g on
 progress indicators): paper pages, one primary action per screen, staged progress, a receipt after export, a

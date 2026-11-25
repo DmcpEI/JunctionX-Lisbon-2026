@@ -48,6 +48,7 @@
     <button id="trust" class="badge" aria-haspopup="dialog" aria-expanded="false">
       <svg class="i"><use href="#i-lock"/></svg><span id="trust-text">Offline · neste computador</span><i class="dot"></i>
     </button>
+    <div id="lang" class="seg" role="group" aria-label="Idioma"><button data-lang="pt" lang="pt">PT</button><button data-lang="en" lang="en">EN</button></div>
     <button id="settings" class="icon-btn" aria-label="Definições" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#i-sliders"/></svg></button>
     <div id="trust-pop" class="pop" role="dialog" aria-label="Privacidade" hidden>
       <h4><svg class="i"><use href="#i-shield"/></svg>O que acontece aos seus ficheiros</h4>
@@ -90,7 +91,8 @@
       </ul>
     </div>
 
-    <div id="busy" class="busy" hidden>
+    <div id="busy-wrap" class="busy-wrap" hidden>
+    <div id="busy" class="busy">
       <div class="filecard">
         <span class="file-icon"><svg class="i"><use href="#i-file"/></svg></span>
         <div><b id="busy-name"></b><span class="caption" id="busy-meta"></span></div>
@@ -102,6 +104,9 @@
         <button id="cancel" class="link">Cancelar</button>
       </div>
       <p class="reassure"><svg class="i"><use href="#i-wifi-off"/></svg>O modelo corre neste computador. Pode desligar a internet.</p>
+      <ul class="live-counts" id="live-counts"></ul>
+    </div>
+    <div class="live-doc" id="live-doc" hidden><div class="beam" id="beam"></div><div class="pages live" id="live-pages"></div></div>
     </div>
 
     <div id="review" class="review" hidden>
@@ -234,6 +239,7 @@
 </div>
 
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

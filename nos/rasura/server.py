@@ -5,7 +5,7 @@ the server listens on 127.0.0.1 only and the model runs in Ollama on the same ma
 
 Endpoints (JSON unless said):
   GET  /api/status                      Ollama reachable? installed models
-  GET  /api/sample                      the NOS example document (fictitious), for demos
+  GET  /api/sample[?lang=en]            the NOS example document, or an English one (both fictitious), for demos
   POST /api/analyze   raw file body     headers X-Filename, X-Model ("rules" = no model) -> {job}
   GET  /api/jobs/<id>                   stage / progress; when done: lines, pages, pieces
   POST /api/jobs/<id>/cancel
@@ -69,13 +69,14 @@ def run_job(job, name, data, model):
         if not document.lines:
             raise ValueError("Não foi possível ler texto neste ficheiro. Se for uma digitalização, experimente uma "
                              "imagem com melhor resolução.")
+        pages = [where[1] + 1 for where in document.locate] if document.kind in ("pdf", "scan") else []
+        state.update(lines=document.lines, pages=pages, kind=document.kind)  # the page shows the document while it is analysed
         with MODEL_LOCK:
             started = time.perf_counter()
-            found = detect(document.lines, model, progress)
+            found = detect(document.lines, model, progress, lambda so_far: state.update(partial=pieces(document.lines, so_far)))
             seconds = round(time.perf_counter() - started, 1)
         doc = uuid.uuid4().hex
         DOCS[doc] = dict(document=document, model=model or "regras", seconds=seconds)
-        pages = [where[1] + 1 for where in document.locate] if document.kind in ("pdf", "scan") else []
         state.update(state="done", result=dict(doc=doc, name=name, kind=document.kind, lines=document.lines, pages=pages,
                                                pieces=pieces(document.lines, found), model=model or "regras",
                                                seconds=seconds, size=len(data)))
@@ -185,8 +186,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/status":
             models = ollama_models()
             return self.send(200, dict(ollama=models is not None, models=models or [], light=light_detector(), host="127.0.0.1"))
-        if self.path == "/api/sample":
-            return self.send(200, SAMPLE.read_bytes(), "application/pdf")
+        if self.path in ("/api/sample", "/api/sample?lang=en"):  # the English one: a fictitious UK discharge summary
+            sample = SAMPLE.with_name("example-en.pdf") if self.path.endswith("en") else SAMPLE
+            return self.send(200, sample.read_bytes(), "application/pdf")
         if self.path.startswith("/api/jobs/"):
             state = JOBS.get(self.path.rsplit("/", 1)[1])
             if not state:

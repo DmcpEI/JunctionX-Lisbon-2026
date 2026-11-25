@@ -19,6 +19,8 @@ const js = async (expr) => (await send("Runtime.evaluate", { expression: expr, a
 const check = (name, ok) => console.log(`${ok ? "PASS" : "FAIL"} ${name}`);
 await send("Page.enable");
 await send("Browser.setDownloadBehavior", { behavior: "deny" });
+// the checks below use the Portuguese interface; the English one is checked at the end
+let lang = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("rasura.lang", "pt")` })).result.identifier;
 await send("Page.navigate", { url: "http://127.0.0.1:8765/#exemplo=rules" });
 await sleep(5000);
 check("review opens with highlights", await js(`document.querySelectorAll("mark").length >= 20 && !document.getElementById("review").hidden`));
@@ -39,7 +41,7 @@ await js(`document.dispatchEvent(new KeyboardEvent("keydown", {key: "p"}))`); aw
 await js(`(() => { const ln = [...document.querySelectorAll(".ln")].find(l => l.textContent.includes("Sacavém")); const node = [...ln.childNodes].find(n => n.nodeType === 3 && n.textContent.includes("Sacavém"));
   const r = document.createRange(); const i = node.textContent.indexOf("Sacavém"); r.setStart(node, i); r.setEnd(node, i + 7); getSelection().removeAllRanges(); getSelection().addRange(r); })()`);
 await sleep(300);
-check("selection shows 'Ocultar seleção'", await js(`!document.getElementById("add-selection").hidden`));
+check("selection shows 'Ocultar seleção'", await js(`!document.getElementById("add-selection").hidden && document.getElementById("add-selection").textContent === "Ocultar seleção"`));
 await js(`document.getElementById("add-selection").click()`); await sleep(200);
 check("manual piece added", await js(`[...document.querySelectorAll("mark.c-other")].some(m => m.textContent === "Sacavém")`));
 await js(`document.getElementById("export-file").click()`); await sleep(1200);
@@ -54,4 +56,12 @@ check("protect shows placeholder chips", await js(`document.querySelectorAll("#g
 await js(`document.getElementById("g-step3").hidden = false; document.getElementById("g-answer").value = "Ligue para [TELEFONE_1] e envie a fatura para EMAIL_1."; document.getElementById("g-restore").click()`);
 await sleep(200);
 check("restore puts real data back", await js(`document.getElementById("g-final").textContent === "Ligue para 912 345 678 e envie a fatura para ana.lopes@gmail.com."`));
+// English interface
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: lang });
+lang = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("rasura.lang", "en")` })).result.identifier;
+await send("Page.navigate", { url: "about:blank" }); await sleep(300);
+await send("Page.navigate", { url: "http://127.0.0.1:8765/#exemplo=rules" });
+await sleep(5000);
+check("English interface: start screen and category names", await js(`document.querySelector("#empty h1").textContent === "Drag a document here" && document.documentElement.lang === "en"
+  && ["Contacts", "Addresses and dates of birth", "Numbers and codes"].every((n) => document.getElementById("categories").textContent.includes(n))`));
 ws.close(); chrome.kill();
