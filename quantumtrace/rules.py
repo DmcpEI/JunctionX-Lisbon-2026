@@ -32,6 +32,9 @@ FIXES = {
 def classify(f):
     """Adds tier ('critical', 'medium', 'safe' or 'none' for weaknesses that are not algorithms), broken and fix."""
     asset, param = f["asset"], f.get("param")
+    if asset == "library":  # a dependency: what matters is whether it can do post-quantum yet
+        f.update(tier="info", broken=False, fix="" if f.get("pq_ready") else f.get("evidence", ""))
+        return f
     bits = int(param) if param and param.isdigit() else None
     if asset in SHOR:
         tier = "critical"

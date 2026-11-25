@@ -3,19 +3,8 @@ import html as h
 import json
 from collections import Counter
 
+from plan import harvest_risk
 from rules import name
-
-KEY_EXCHANGE = {"DH", "ECDH", "X25519", "X448"}
-
-
-def harvest_risk(f):
-    """Recorded today, decrypted later: key exchange, and RSA where it carries keys (captures, policies, KMS encryption)."""
-    if f["tier"] != "critical" or f.get("offered"):
-        return False
-    return f["asset"] in KEY_EXCHANGE or (f["asset"] == "RSA" and (
-        f["file"].endswith((".pcap", ".pcapng")) or "listener" in (f.get("where") or "")
-        or "ENCRYPT_DECRYPT" in (f.get("evidence") or "")))
-
 
 def html(findings, target, value, grade):
     used = [f for f in findings if not f.get("offered")]
@@ -33,7 +22,7 @@ def html(findings, target, value, grade):
              "name": name(f["asset"], f.get("param")), "file": f["file"], "where": f.get("where") or
              (f"line {', '.join(map(str, f['lines'][:4]))}" if f.get("lines") else ""),
              "evidence": f.get("evidence") or "", "fix": f.get("fix") or ""} for f in findings]
-    order = {"critical": 0, "medium": 1, "none": 2, "unknown": 3, "safe": 4}
+    order = {"critical": 0, "medium": 1, "none": 2, "unknown": 3, "safe": 4, "info": 5}
     rows.sort(key=lambda r: (r["offered"], order[r["tier"]], not r["broken"], r["file"], r["where"]))
     data = json.dumps(rows).replace("</", "<\\/")
     fix_first = "".join(f"<li><code>{h.escape(f)}</code> {h.escape(w)}</li>" for f, w in first)

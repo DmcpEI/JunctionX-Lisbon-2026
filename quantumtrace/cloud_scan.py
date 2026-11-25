@@ -77,8 +77,8 @@ def scan_cloud(file, data):
             policy = obj.get("SslPolicy")
             label = f"{obj.get('Protocol')} :{obj.get('Port')}"
             if not policy:
-                redirect = any(a.get("Type") == "redirect" for a in obj.get("DefaultActions", []))
-                add(where, "plaintext", None, f"{label} without TLS" + (" (redirects to HTTPS)" if redirect else ""))
+                if not any(a.get("Type") == "redirect" for a in obj.get("DefaultActions", [])):
+                    add(where, "plaintext", None, f"{label} without TLS")  # a redirect to HTTPS is fine
                 continue
             p = POLICIES.get(policy)
             if not p:

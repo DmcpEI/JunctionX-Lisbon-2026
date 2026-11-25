@@ -126,6 +126,7 @@ def main():
     root, keys = SETS[args.set]
     key = [e for k in keys for e in json.loads((HERE / "data/key" / k).read_text())]
     findings = json.loads(args.findings.read_text()) if args.findings else scan(HERE / root)
+    findings = [f for f in findings if f["asset"] != "library"]  # dependencies are not primitives: no key entries
     if args.core:
         key = [e for e in key if not suite_hash(e)]
         findings = [f for f in findings if not suite_hash(f)]

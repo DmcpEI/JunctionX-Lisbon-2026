@@ -6,26 +6,38 @@ certificates and AWS exports. Python standard library only.
     python scan.py data/samples --cbom cbom.json       # CycloneDX 1.6 CBOM
     python scan.py data/samples --html report.html     # one-file report to share
     python scan.py ./repo --fail-on critical           # exit 1 for CI when something Shor-breakable is found
+    python scan.py ./repo --sarif cifra.sarif          # GitHub code scanning
+    python scan.py ./repo --update-baseline .cifra-baseline.json   # accept what is there today...
+    python scan.py ./repo --baseline .cifra-baseline.json --fail-on critical   # ...and fail only on new findings
 """
 import argparse
+import hashlib
 import json
 import sys
+from datetime import date
 from collections import defaultdict
 from pathlib import Path
 
 from cloud_scan import scan_cloud
+from deps_scan import is_manifest, scan_build, scan_manifest
 from code_scan import SCANNERS
 from file_scan import is_config, scan_config, scan_der_or_pem, scan_ssh_keys
 from net_scan import scan_capture
 from rules import classify, name
 
 SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
+BINARY_MAGIC = {b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe"}
 CERT = {".pem", ".crt", ".cer", ".der", ".csr", ".key", ".p7b"}
 
 
 def scan_file(path, rel):
     suffix, low = path.suffix.lower(), path.name.lower()
     try:
+        if is_manifest(path.name):
+            return scan_manifest(rel, path.read_text(errors="replace"), path.name)
+        if suffix in (".class", ".jar", ".war", ".ear") or (not suffix and path.stat().st_size < 200_000_000
+                                                              and path.read_bytes()[:4] in BINARY_MAGIC):
+            return scan_build(rel, path.read_bytes())
         if suffix in SCANNERS:
             return SCANNERS[suffix](rel, path.read_text(errors="replace"))
         if suffix in (".pcap", ".pcapng", ".cap"):
@@ -68,7 +80,31 @@ def merge(findings):
                 if f.get("line") and f["line"] not in m["lines"]:
                     m["lines"].append(f["line"])
         out += merged.values()
+    for f in out:
+        f["id"] = fingerprint(f)
     return [classify(f) for f in out]
+
+
+def fingerprint(f):
+    """Stable id of a finding (same file, place and primitive), used by baselines, SARIF and scan diffs."""
+    key = "|".join([f["file"], f.get("where") or "", f["asset"], f.get("param") or ""])
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def apply_baseline(findings, path):
+    """Marks findings listed in a baseline file as accepted (with the reason someone gave)."""
+    accepted = {a["id"]: a.get("reason", "") for a in json.loads(Path(path).read_text()).get("accepted", [])}
+    for f in findings:
+        if f["id"] in accepted:
+            f["accepted"] = accepted[f["id"]] or "accepted"
+    return findings
+
+
+def write_baseline(findings, path, reason):
+    keep = [{"id": f["id"], "file": f["file"], "where": f.get("where"), "asset": f["asset"], "param": f.get("param"),
+             "reason": f.get("accepted") or reason}
+            for f in findings if f["tier"] in ("critical", "medium", "none") and not f.get("offered")]
+    Path(path).write_text(json.dumps({"accepted": keep}, indent=1))
 
 
 def scan(root):
@@ -81,7 +117,7 @@ def scan(root):
     return merge(found)
 
 
-ORDER = {"critical": 0, "medium": 1, "none": 2, "unknown": 3, "safe": 4}
+ORDER = {"critical": 0, "medium": 1, "none": 2, "unknown": 3, "safe": 4, "info": 5}
 
 
 def score(findings):
@@ -114,10 +150,16 @@ def main(argv=None):
     parser.add_argument("--json", type=Path)
     parser.add_argument("--cbom", type=Path)
     parser.add_argument("--html", type=Path)
+    parser.add_argument("--sarif", type=Path)
+    parser.add_argument("--baseline", type=Path, help="findings listed there are accepted and do not fail the run")
+    parser.add_argument("--update-baseline", type=Path, metavar="PATH", help="write the current findings as accepted")
+    parser.add_argument("--reason", default=f"accepted on {date.today()}", help="reason stored with --update-baseline")
     parser.add_argument("--fail-on", choices=["critical", "medium"])
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
     findings = scan(args.path)
+    if args.baseline and args.baseline.exists():
+        apply_baseline(findings, args.baseline)
     value, grade = score(findings)
     if not args.quiet:
         table(findings)
@@ -137,9 +179,16 @@ def main(argv=None):
     if args.html:
         from report import html
         args.html.write_text(html(findings, args.path, value, grade))
+    if args.sarif:
+        from sarif import sarif
+        args.sarif.write_text(json.dumps(sarif(findings), indent=1))
+    if args.update_baseline:
+        write_baseline(findings, args.update_baseline, args.reason)
     if args.fail_on:
         bad = {"critical"} if args.fail_on == "critical" else {"critical", "medium"}
-        if any(f["tier"] in bad and not f.get("offered") for f in findings):
+        new = [f for f in findings if f["tier"] in bad and not f.get("offered") and not f.get("accepted")]
+        if new:
+            print(f"{len(new)} {args.fail_on} finding(s) not in the baseline", file=sys.stderr)
             sys.exit(1)
 
 
