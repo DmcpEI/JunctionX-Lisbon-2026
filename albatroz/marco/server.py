@@ -266,7 +266,9 @@ def run_analyse(state, cid):
                                                           for t, c, y, p in texts]}, ensure_ascii=False))
     if not (f / "scene.json").exists() and case["captured"] and SCENE_MODEL in ollama_models():
         state["stage"] = "scene"
-        (f / "scene.json").write_text(json.dumps(read_scene(pano, case["captured"], case["urban"], SCENE_MODEL), ensure_ascii=False))
+        scene = read_scene(pano, case["captured"], case["urban"], SCENE_MODEL)
+        if "error" not in scene:  # a cut-off answer is not kept, so the next read tries again
+            (f / "scene.json").write_text(json.dumps(scene, ensure_ascii=False))
     if not (f / "prints.npy").exists():
         state["stage"] = "prints"
         np.save(f / "prints.npy", np.stack([feature_print(perspective(pano, yaw, 0, 90, 512, 384)) for yaw in YAWS]))
