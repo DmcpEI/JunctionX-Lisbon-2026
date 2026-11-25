@@ -185,34 +185,55 @@ reaches about 6 900 per panorama with no human help and about 7 800 with the pho
 
 ## Marco: the app
 
-`marco/` is the product around all of this: a Mac app (or a local web page) to locate 360º panoramas with the
-solver and Claude, with a human in the loop under the challenge's rules.
+`marco/` is the product built from all of this: **where was this photo taken?** A Mac app (or a local web page) where
+Claude investigates any photo or 360º panorama like a detective while you watch, with the JunctionX challenge kept as
+a mode.
 
     uv pip install --python .venv/bin/python pywebview      # once
     .venv/bin/python marco/app.py                            # the Mac app
     .venv/bin/python marco/server.py                         # or http://127.0.0.1:8768 in a browser
-    sh marco/build_mac.sh                                    # dist/Marco.app
+    sh marco/build_mac.sh                                    # dist/Marco.app (about 47 MB)
 
-- **Library**: drop panoramas in, or load the JunctionX sets with the answer key (training panoramas become located
-  references, the scoring run stays to be solved). Expected score per panorama and in total; the answer-key score
-  only when switched on in Settings. Answers export as CSV (10 ranked points each, with the help factor).
-- **Solve**: a WebGL 360º viewer with the text read on the Mac pinned where it was found (click a word to look at
-  it), and a map of the candidates coloured by source (Claude, text, look-alike, fallback), the chosen answer and,
-  when the key is on, the truth.
-  - *Read the panorama*: Apple Vision text all around, Gemma 4 scene (if Ollama runs), feature prints compared with
-    every located panorama.
-  - *Ask Claude*: the evaluated agent, on the user's own Claude Code login, with every step shown (zooms, satellite
-    views, searches) as it works. With questions on, it may stop and ask a multiple-choice question (x0.95); the
-    user can also send a cue (x0.8, at most 1000 characters, no place names) or pin a place themselves (x0.5). Each
-    continues the same Claude session.
-  - Any candidate can be chosen as the answer instead of the solver's pick.
-  - *Interaction log*: the whole history of a panorama as JSON, Claude's messages verbatim, as the brief requires.
-- **Look-alikes**: located panoramas that the image comparison finds most alike but that lie 20 km or more apart,
-  the "far apart but quite similar" places the brief's "After the challenge" asks for.
-- Local first: the server listens on 127.0.0.1 only and refuses writes without its `X-Marco` header; panoramas stay
-  in `~/Library/Application Support/Marco` (imported JunctionX images are referenced, not copied). Map searches go
-  to OpenStreetMap services, and only *Ask Claude* sends one panorama's views to Claude.
-- On the JunctionX run, Marco's expected score for the 28 run panoramas not also in a training set (259 106) was
-  close to what the answer key gives (266 570): its confidence is roughly calibrated.
-- `marco/tests/smoke.mjs` drives headless Chrome through the main flows (15 checks). There are no screenshots in
-  the repo: they would show the organisers' photos, which are not for public distribution.
+**Getting photos in**: drop them anywhere on the window, paste an image (⌘V), paste a link (an image, or a news
+article or post, whose preview image is taken), the native file picker (the macOS one lists the Photos library),
+a watched folder (new photos there are added by themselves), or *Open With > Marco* in Finder and Photos. JPEG,
+HEIC, PNG, WebP and TIFF; photos are kept upright and as JPEG in Marco's folder.
+
+**The live investigator**: one press of *Investigate* (or straight away, by default, for a single photo) starts a
+sandboxed Claude Code session on the user's own login. As it works, the photo viewer zooms where Claude zooms (or
+the 360º camera turns where it looks), the close-up it got pops up, the map flies to every place it searches and
+switches to satellite when it checks one, and its notes are typed out in a feed. Any finished investigation can be
+replayed the same way. Claude may ask a multiple-choice question when torn (Settings), and the user can send it a
+hint; both continue the same session.
+
+**The result**: the place name, how sure Claude is, and, when the photo carries GPS, whether the investigation
+agrees with it (Claude never sees the GPS: it is removed from its copy). That check is what a newsroom or an
+insurer would want: a photo whose metadata and content disagree is a photo to question. Then: *Confirm*; open the
+point in Apple Maps, Google Maps, Street View or OpenStreetMap; export a self-contained report (the photo, a
+satellite map, the answer, every step with its close-ups; prints to PDF), GeoJSON, the photo with the location
+written into its EXIF, or the full log.
+
+**History** keeps every photo with its state (confirmed, located, GPS disagrees, not located). Confirmed photos
+become known places: the look-alike comparison (*Look-alikes* tab) finds far-apart places that look the same.
+
+**The challenge mode** (Settings > load the challenge panoramas) keeps everything from before: the evaluated
+Portugal-only prompt (unchanged), the fallback prior, expected and answer-key scores, the correction factors for
+questions, cues and pins, the CSV of answers and the JSON interaction logs the brief asks for.
+
+Two real runs in open mode, on public photos:
+- Torre de Belém (Wikipedia's lead photo): Claude placed the photographer on the beach north-east of the tower,
+  facing south-west, from the angle of the footbridge, after checking the satellite view (37 s).
+- A Porto street photo (Panoramax, CC-BY-SA): a city route-map board. Claude zoomed into it twice, read the
+  "you are here" dot, matched the square on satellite and answered Praça de Carlos Alberto, 35 m from the
+  photo's own GPS, which Marco flags as matching (52 s).
+
+Privacy and safety: the server listens on 127.0.0.1 only and refuses writes without its `X-Marco` header; pasted
+links may not point at this computer's network (each redirect is checked); photos stay in
+`~/Library/Application Support/Marco`. What leaves the Mac: map look-ups (OpenStreetMap services, Esri tiles), a
+pasted link, and, on *Investigate*, that one photo's views, sent to Claude without their GPS.
+
+`marco/tests/smoke.mjs` drives headless Chrome through both modes (21 checks: adding a photo with GPS, the GPS
+answer, confirm, the three exports, a pin and its undo, the link guard, the header guard, the challenge set, the
+360º replay, scores, look-alikes, no script errors). `photo.py` has its own self-check (geotag round trip, GPS
+removal, rotation). There are no screenshots in the repo: they would show the organisers' photos, which are not
+for public distribution; a public demo has to use public photos like the two above.
