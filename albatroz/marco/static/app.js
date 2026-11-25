@@ -272,10 +272,13 @@ $("look-reset").onclick = () => viewer().reset(600);
 function placeMarkers(v) {
   if (v !== viewer()) return;
   $("look").textContent = v.label();
-  const texts = (state.current?.texts || []).filter((t) => t.conf >= 0.5);
+  const texts = (state.current?.texts || []).filter((t) => t.conf >= 0.5).sort((a, b) => b.conf - a.conf || b.text.length - a.text.length);
+  const placed = [];  // the most legible label wins where several would overlap
   $("markers").innerHTML = texts.map((t) => {
     const p = v.ready && v.at(t);
-    return p ? `<span class="marker" style="left:${p.x}px;top:${p.y - 6}px">${esc(t.text.slice(0, 28))}</span>` : "";
+    if (!p || placed.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 26)) return "";
+    placed.push(p);
+    return `<span class="marker" style="left:${p.x}px;top:${p.y - 6}px">${esc(t.text.slice(0, 28))}</span>`;
   }).join("");
 }
 
@@ -374,7 +377,7 @@ function feedItem(s, instant) {
   const img = s.image ? `<img loading="lazy" src="/api/cases/${enc(state.current.id)}/file?path=${enc(s.image)}" alt="">` : "";
   li.innerHTML = `<span class="ic">${icon(STEP_ICON[s.kind] || "msg")}</span><span class="t"></span>${img}`;
   const t = li.querySelector(".t");
-  if (instant || s.kind !== "note") t.textContent = s.text;
+  if (instant || s.kind !== "note") t.innerHTML = md(s.text);
   li.querySelector("img")?.addEventListener("click", (e) => { $("lightbox").querySelector("img").src = e.target.src; $("lightbox").hidden = false; });
   $("feed").appendChild(li);
   $("feed").scrollTop = $("feed").scrollHeight;
@@ -390,8 +393,10 @@ async function typeInto(el, text, token) {
     $("feed").scrollTop = $("feed").scrollHeight;
     await sleep(30);
   }
-  el.textContent = text;
+  el.innerHTML = md(text);
 }
+// Claude writes a little Markdown: bold and code, shown as such
+const md = (text) => esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
 
 function reticle(text, box) {
   const r = $("reticle");
@@ -450,7 +455,8 @@ async function play() {
   document.body.classList.add("playing");
   const token = player.token;
   while (player.queue.length && player.token === token) {
-    player.speed = player.replay ? (player.total > 12 ? 3 : 1.4) : player.queue.length > 6 ? 2.5 : 1;
+    player.speed = player.replay ? (typeof player.replay === "number" ? player.replay : player.total > 12 ? 3 : 1.4)
+      : player.queue.length > 6 ? 2.5 : 1;
     await playStep(player.queue.shift(), token);
   }
   player.playing = false;
@@ -476,20 +482,23 @@ function stopPlayer() {
   fx.clearLayers();
 }
 
-function replay() {
+// speed: 1 plays it at live pace; by default a long investigation is shown three times faster
+function replay(speed) {
   stopPlayer();
   $("feed").innerHTML = "";
-  player.replay = true;
+  player.replay = speed || true;
   viewer().reset();
   drawn.clearLayers();
   map.setView([30, 0], 2);
   player.queue = [...(state.current.agent?.steps || [])];
   player.seen = player.total = player.queue.length;
+  renderCase();
   play();
 }
 
 /* ------------------------------------------------------------ an investigation */
-async function openCase(id) {
+// replaySpeed: open straight into a replay of the investigation (the answer stays hidden until it ends)
+async function openCase(id, replaySpeed) {
   stopPlayer();
   setPinMode(false);
   state.current = await api(`/api/cases/${enc(id)}`);
@@ -500,13 +509,15 @@ async function openCase(id) {
   $("gl").hidden = v !== pano; $("flat").hidden = v !== flat;
   buildSide();
   player.seen = c.busy ? 0 : c.agent?.steps?.length || 0;
-  if (!c.busy) renderFeedStatic();
+  if (replaySpeed) player.replay = replaySpeed;
+  else if (!c.busy) renderFeedStatic();
   renderCase();
-  drawMap(true);
+  if (!replaySpeed) drawMap(true);
   $("viewer-loading").hidden = false;
   try { await v.load(`/api/cases/${enc(id)}/image.jpg`); v.reset(); } catch (e) { toast(`Could not show the photo: ${e.message}`); }
   $("viewer-loading").hidden = true;
   map.invalidateSize();
+  if (replaySpeed) replay(replaySpeed);
   poll();
 }
 
@@ -597,9 +608,10 @@ function renderCase() {
   $("pin-mode").querySelector("span").textContent = challenge ? "Place it myself ×0.5" : "Place it myself";
 
   let result;
-  if (c.busy) {
+  const replaying = !!player.replay && !c.busy;
+  if (c.busy || replaying) {
     const secs = state.started ? Math.round((Date.now() - state.started) / 1000) : null;
-    result = `<div class="block status"><div class="busyline"><span class="radar"></span><div><b>${esc(STAGE[c.stage] || "Working…")}</b>
+    result = `<div class="block status"><div class="busyline"><span class="radar"></span><div><b>${esc(replaying ? STAGE.agent : STAGE[c.stage] || "Working…")}</b>
       <span class="caption">${steps.length} step${steps.length === 1 ? "" : "s"}${secs != null ? ` · ${secs} s` : ""}</span></div></div></div>`;
   } else if (challenge) {
     result = `<div class="block"><div class="scorecard">
@@ -630,9 +642,9 @@ function renderCase() {
     <p>${esc(question.text)}</p><div class="options">${question.options.map((o, i) => `<button data-opt="${i}">${esc(o)}</button>`).join("")}</div></div>` : "";
 
   $("s-feed").hidden = !steps.length && !c.busy;
-  $("s-feed-title").textContent = c.busy ? "Live" : "How it was found";
+  $("s-feed-title").textContent = c.busy ? "Live" : replaying ? "Replay" : "How it was found";
   $("s-feed-meta").textContent = !c.busy && ag?.seconds ? `${steps.length} steps · ${ag.seconds} s` : "";
-  $("replay").hidden = !!c.busy || !steps.length;
+  $("replay").hidden = !!c.busy || replaying || !steps.length;
   if (!$("cue")) {  // keep a half-written hint when the panel refreshes
     $("s-hint").innerHTML = !c.busy && ag ? `<details class="hint"><summary>${icon("msg")}Know something? Give Claude a hint</summary>
       <textarea id="cue" maxlength="1000" placeholder="${challenge ? "No place names (challenge rule). e.g. Look at the chimneys behind the church." : "e.g. This was on a trip to northern Spain."}"></textarea>
@@ -642,6 +654,7 @@ function renderCase() {
   const texts = (c.texts || []).filter((t) => t.conf >= 0.5);
   const cands = c.candidates.filter((k) => !(challenge && k.kind === "prior" && c.candidates.length > 30)).sort((x, y) => y.p - x.p).slice(0, 8);
   const sc = c.scene?.country || {};
+  $("s-details").hidden = replaying;
   $("s-details").innerHTML = `
     ${cands.length && !c.busy ? `<div class="block"><h3>${icon("pin")}Candidates</h3><ul class="cands">${cands.map((k) => `
       <li data-lat="${k.lat}" data-lon="${k.lon}"><i class="sw ${k.kind}"></i><span class="why">${esc(k.kind === "prior" ? `Fallback: ${k.lat.toFixed(3)}, ${k.lon.toFixed(3)}` : k.why)}</span>

@@ -1,0 +1,15 @@
+[
+ {"key": "porto", "name": "porto-route-map.jpg",
+  "url": "https://panoramax.mapcomplete.org/permanent/a8/ae/55/bc/f413-480b-9a03-629055fd3a70.jpg",
+  "credit": "Panoramax contributor (MapComplete), CC BY-SA 4.0", "source": "https://api.panoramax.xyz/#focus=pic&pic=a8ae55bc-f413-480b-9a03-629055fd3a70"},
+ {"key": "porto-edited", "name": "porto-route-map-gps-edited.jpg",
+  "url": "https://panoramax.mapcomplete.org/permanent/a8/ae/55/bc/f413-480b-9a03-629055fd3a70.jpg",
+  "gps": [40.4168, -3.7038], "note": "the same photo with its GPS rewritten to Madrid, to show the metadata check",
+  "credit": "Panoramax contributor (MapComplete), CC BY-SA 4.0; GPS edited for the demo"},
+ {"key": "belem", "name": "torre-de-belem.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Torre_Bel%C3%A9m_April_2009-4a.jpg/1920px-Torre_Bel%C3%A9m_April_2009-4a.jpg",
+  "credit": "Alvesgaspar, Wikimedia Commons, CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg"},
+ {"key": "evora", "name": "evora-360.jpg",
+  "url": "https://panoramax.openstreetmap.fr/images/c1/e4/f0/90/8e10-449b-a1b0-83ef190177fc.jpg",
+  "credit": "Rémi_ on Panoramax, CC BY-SA 4.0", "source": "https://api.panoramax.xyz/#focus=pic&pic=c1e4f090-8e10-449b-a1b0-83ef190177fc"}
+]

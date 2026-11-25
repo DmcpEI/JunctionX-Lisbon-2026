@@ -92,8 +92,9 @@ Method:
 
 When done (at most about {minutes} minutes of work), write {answer} with the Write tool, and also end your final
 message with the same JSON:
-{{"candidates": [{{"lat": 0.0, "lon": 0.0, "probability": 0.0, "evidence": "..."}}], "summary": "..."}}
-with up to 10 candidates, probabilities summing to at most 1. Write the evidence and summary for a reader who
+{{"candidates": [{{"lat": 0.0, "lon": 0.0, "probability": 0.0, "evidence": "..."}}], "place": "...", "summary": "..."}}
+with up to 10 candidates, probabilities summing to at most 1, and "place" a short name for your best candidate as
+a person would say it (e.g. "Praça de Carlos Alberto, Porto"). Write the evidence and summary for a reader who
 will check your work: say what you saw and how the map confirmed it."""
 
 ASK = """

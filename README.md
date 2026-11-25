@@ -9,3 +9,8 @@ winners.
 | [`nos/`](nos/README.md) | Anonymising personal data in documents | local models instead of a cloud API; Rasura app |
 | [`quantumtrace/`](quantumtrace/README.md) | Quantum-vulnerable cryptography inventory | standard-library scanner scored against an answer key; Cifra app |
 | [`albatroz/`](albatroz/README.md) | Locating 360º panoramas | on-device reading plus a Claude Code agent on a subscription; Marco app |
+
+## Demo videos
+
+Recorded from the running apps by `media/recorder.mjs` (headless Chrome, a scripted cursor and captions, ffmpeg):
+- [Marco](media/marco.mp4) — where was this photo taken? Claude investigates live (70 s)

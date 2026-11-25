@@ -88,6 +88,11 @@ def to_jpeg(src, dest):
     return dest
 
 
+def _same_quality(img):
+    """Save options that keep a JPEG's compression; other images (an iPhone's MPO, PNG...) are re-encoded finely."""
+    return {"quality": "keep", "subsampling": "keep"} if img.format == "JPEG" else {"quality": 95}
+
+
 def without_gps(src, dest):
     """A copy with the GPS block removed (what the agent gets, so it investigates instead of reading the answer)."""
     img = Image.open(src)
@@ -96,7 +101,7 @@ def without_gps(src, dest):
         shutil.copy(src, dest)
         return dest
     del exif[GPS_IFD]
-    img.save(dest, "JPEG", quality="keep", subsampling="keep", exif=exif.tobytes())
+    img.save(dest, "JPEG", exif=exif.tobytes(), **_same_quality(img))
     return dest
 
 
@@ -118,7 +123,7 @@ def geotag(src, lat, lon):
     gps.update({0: b"\x02\x03\x00\x00", 1: "N" if lat >= 0 else "S", 2: _rational(lat), 3: "E" if lon >= 0 else "W",
                 4: _rational(lon)})
     buf = io.BytesIO()
-    img.save(buf, "JPEG", quality="keep", subsampling="keep", exif=exif.tobytes())
+    img.save(buf, "JPEG", exif=exif.tobytes(), **_same_quality(img))
     return buf.getvalue()
 
 

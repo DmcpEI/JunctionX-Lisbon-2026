@@ -185,6 +185,8 @@ reaches about 6 900 per panorama with no human help and about 7 800 with the pho
 
 ## Marco: the app
 
+[![Marco demo video (70 s): a Porto street photo located 47 m from its own GPS, a doctored GPS caught, a 360º panorama in Évora](../media/marco-poster.jpg)](../media/marco.mp4)
+
 `marco/` is the product built from all of this: **where was this photo taken?** A Mac app (or a local web page) where
 Claude investigates any photo or 360º panorama like a detective while you watch, with the JunctionX challenge kept as
 a mode.
@@ -235,5 +237,6 @@ pasted link, and, on *Investigate*, that one photo's views, sent to Claude witho
 `marco/tests/smoke.mjs` drives headless Chrome through both modes (21 checks: adding a photo with GPS, the GPS
 answer, confirm, the three exports, a pin and its undo, the link guard, the header guard, the challenge set, the
 360º replay, scores, look-alikes, no script errors). `photo.py` has its own self-check (geotag round trip, GPS
-removal, rotation). There are no screenshots in the repo: they would show the organisers' photos, which are not
-for public distribution; a public demo has to use public photos like the two above.
+removal, rotation). The demo video uses only public photos (`marco/demo/photos.json`, CC BY-SA, credited at its end; one copy has its
+GPS deliberately edited to Madrid to show the check): `marco/demo/setup.py --investigate` rebuilds that library
+with fresh investigations and `media/marco.mjs` records the video from it. The organisers' photos are never shown.

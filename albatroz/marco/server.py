@@ -326,16 +326,29 @@ def summary(case, refs):
     return {**{k: case[k] for k in ("id", "name", "captured", "urban", "special", "known", "sets", "truth", "mode", "kind", "added")},
             "gps": bool(case["meta"].get("gps")), "expected": s.get("expected"), "score": s.get("score"),
             "error_m": s.get("error_m"), "answer": s["answer"], "confidence": s.get("confidence"), "check": s.get("check"),
-            "place": case.get("place", {}).get("name"),
+            "place": agent_place(case) or case.get("place", {}).get("name"),
             "has": {"text": (f / "ocr.json").exists(), "scene": (f / "scene.json").exists(),
                     "prints": (f / "prints.npy").exists(), "agent": (f / "agent" / "answer.json").exists()},
             "busy": BUSY.get(case["id"])}
 
 
+def agent_place(case):
+    path = folder(case["id"]) / "agent" / "answer.json"
+    if case["mode"] != "open" or case.get("known") or case.get("pin") or case.get("choice") or not path.exists():
+        return None
+    return json.loads(path.read_text()).get("place")
+
+
 def place_name(case, answer):
-    """The answer's place name, looked up once per point and kept with the case."""
+    """The answer's place name: Claude's own name for it when the answer is Claude's, else looked up (OpenStreetMap)
+    once per point and kept with the case."""
     if not answer:
         return None
+    path = folder(case["id"]) / "agent" / "answer.json"
+    if answer["source"] == "Claude" and path.exists():
+        named = json.loads(path.read_text()).get("place")
+        if named:
+            return str(named)[:120]
     at = [round(answer["lat"], 5), round(answer["lon"], 5)]
     if case.get("place", {}).get("at") == at:
         return case["place"]["name"]
