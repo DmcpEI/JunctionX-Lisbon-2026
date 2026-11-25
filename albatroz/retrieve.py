@@ -16,7 +16,8 @@ from views import jpeg, load, perspective
 
 HERE = Path(__file__).parent
 OUT = HERE / "work" / "prints"
-KEY = json.loads((HERE / "data/key/locations.json").read_text())
+_KEY = HERE / "data/key/locations.json"
+KEY = json.loads(_KEY.read_text()) if _KEY.exists() else []  # absent in the packaged app
 YAWS = list(range(-180, 180, 45))
 
 

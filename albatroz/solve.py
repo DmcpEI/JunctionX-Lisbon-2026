@@ -22,7 +22,8 @@ from geo import photon
 from score import haversine, panorama_score, theta
 
 HERE = Path(__file__).parent
-KEY = json.loads((HERE / "data/key/locations.json").read_text())
+_KEY = HERE / "data/key/locations.json"
+KEY = json.loads(_KEY.read_text()) if _KEY.exists() else []  # absent in the packaged app
 STOP = {"museu", "museum", "cafe", "café", "rua", "avenida", "praça", "largo", "farmacia", "farmácia", "hotel",
         "restaurante", "bar", "igreja", "escola", "banco", "entrada", "saida", "saída", "stop", "parking",
         "proibido", "excepto", "aberto", "open", "closed", "coffee", "shop", "cafetaria", "beer", "cerveja", "gestão",
@@ -97,9 +98,9 @@ def country_weight(point, scene):
     return max(0.05, float(probs.get(c, 0.33))) if probs else 1.0
 
 
-def agent_candidates(stem):
+def agent_candidates(stem, path=None):
     """The Claude agent's answer (agent.py), if it ran: [(point, probability, evidence)]."""
-    path = HERE / "work/agent" / stem / "answer.json"
+    path = path or HERE / "work/agent" / stem / "answer.json"
     if not path.exists():
         return None
     out = []
@@ -111,15 +112,15 @@ def agent_candidates(stem):
     return out
 
 
-def retrieval_candidates(k, known):
-    """Known panoramas that look like this one (retrieve.py), weighted by how sure the match is. On the development
-    set a feature-print distance under ~0.36 always meant the same place (shots minutes apart); with those hidden,
-    even 0.37-0.42 matches were mostly look-alike scenery elsewhere, so the confidence drops steeply past 0.37."""
-    from retrieve import neighbours
+def retrieval_candidates(near):
+    """Known panoramas that look like this one (retrieve.neighbours: [(distance, known item)]), weighted by how sure
+    the match is. On the development set a feature-print distance under ~0.36 always meant the same place (shots
+    minutes apart); with those hidden, even 0.37-0.42 matches were mostly look-alike scenery elsewhere, so the
+    confidence drops steeply past 0.37."""
     out = []
-    for d, o in neighbours(k["file"], known, 3):
+    for d, o in near:
         p = 1 / (1 + math.exp((d - 0.37) / 0.015))  # same moment and place below ~0.36; generic look-alikes above
-        out.append(((o["lat"], o["lon"]), 6.0 * p, f"looks like '{o['notes']}' (distance {d:.2f}, p {p:.2f})"))
+        out.append(((o["lat"], o["lon"]), 6.0 * p, f"looks like '{o.get('notes') or o['file']}' (distance {d:.2f}, p {p:.2f})"))
     return out
 
 
@@ -130,40 +131,50 @@ def known_set(k, known=None):
     return [o for o in known if o["file"] != k["file"] and (HERE / "work/prints" / f"{o['file'][:-4]}.npy").exists()]
 
 
-def solve(k, prior="habits", use_scene=True, use_agent=False, use_retrieval=False, known=None):
-    stem = k["file"][:-4]
-    agent = agent_candidates(stem) if use_agent else None
+def weigh(urban, base, ocr=None, scene=None, near=(), agent=None):
+    """Every piece of evidence as weighted candidates [(point, probability, why)], probabilities summing to 1.
+    base: the fallback prior (priors()); ocr, scene: cached readings; near: look-alike known panoramas;
+    agent: the Claude agent's candidates, which then replace the text, scene and look-alikes."""
     if agent:  # the agent's probabilities, the rest of the mass on the prior
-        base = priors(prior, k["urban"], known)
         mass = max(0.0, 1.0 - sum(w for _, w, _ in agent))
         cands = agent + [(p, mass * w / sum(x for _, x in base), "prior") for p, w in base]
-        points = [(p, w) for p, w, _ in cands if w > 0]
-        z = sum(w for _, w in points)
-        points = [(p, w / z) for p, w in points]
-        best = max(points, key=lambda pw: sum(w * theta(haversine(pw[0], q), k["urban"]) for q, w in points))[0]
+    else:
+        # Gemma's named places lowered the development score in every setting (they pull towards Lisbon, Porto,
+        # Seville...); only its country probabilities are kept (country_weight).
+        cands = retrieval_candidates(near) + [(p, w * plausibility(p, base), why) for p, w, why in
+                                              text_candidates(ocr or {"texts": []})
+                                              if plausibility(p, base) >= 0.3]  # a lone far-off hit is mostly OCR noise
+        total_prior = sum(w for _, w in base)
+        cands += [(p, w / total_prior * country_weight(p, scene or {}), "prior") for p, w in base]
+    cands = [c for c in cands if c[1] > 0]
+    z = sum(w for _, w, _ in cands)
+    return [(p, w / z, why) for p, w, why in cands]
+
+
+def pick(cands, urban):
+    """The candidate with the highest expected theta (score.best_point) -> (point, expected theta)."""
+    best = max(cands, key=lambda c: sum(w * theta(haversine(c[0], q), urban) for q, w, _ in cands))[0]
+    return best, sum(w * theta(haversine(best, q), urban) for q, w, _ in cands)
+
+
+def solve(k, prior="habits", use_scene=True, use_agent=False, use_retrieval=False, known=None):
+    stem = k["file"][:-4]
+    base = priors(prior, k["urban"], known)
+    agent = agent_candidates(stem) if use_agent else None
+    if agent:
+        best, _ = pick(weigh(k["urban"], base, agent=agent), k["urban"])
         return best, [c[2] for c in agent[:2]]
     ocr_path = HERE / "work/ocr" / f"{stem}.json"
-    ocr = json.loads(ocr_path.read_text()) if ocr_path.exists() else {"texts": []}
+    ocr = json.loads(ocr_path.read_text()) if ocr_path.exists() else None
     scene_path = HERE / "work/scene" / f"{stem}.gemma4_e4b.json"
-    scene = json.loads(scene_path.read_text()) if use_scene and scene_path.exists() else {}
-    base = priors(prior, k["urban"], known)
+    scene = json.loads(scene_path.read_text()) if use_scene and scene_path.exists() else None
+    near = []
     if use_retrieval:
-        cands_r = retrieval_candidates(k, known_set(k, known))
-    else:
-        cands_r = []
-    # Gemma's named places lowered the development score in every setting (they pull towards Lisbon, Porto,
-    # Seville...); only its country probabilities are kept (country_weight).
-    cands = cands_r + [(p, w * plausibility(p, base), why) for p, w, why in
-             text_candidates(ocr)
-             if plausibility(p, base) >= 0.3]  # a single far-off hit is more often OCR noise than a clue
-    total_prior = sum(w for _, w in base)
-    cands += [(p, w / total_prior * country_weight(p, scene), "prior") for p, w in base]
-    points = [(p, w) for p, w, _ in cands]
-    z = sum(w for _, w in points)
-    points = [(p, w / z) for p, w in points]
-    best = max(points, key=lambda pw: sum(w * theta(haversine(pw[0], q), k["urban"]) for q, w in points))[0]
-    why = [c[2] for c in cands if c[2] != "prior"]
-    return best, why
+        from retrieve import neighbours
+        near = neighbours(k["file"], known_set(k, known), 3)
+    cands = weigh(k["urban"], base, ocr, scene, near)
+    best, _ = pick(cands, k["urban"])
+    return best, [c[2] for c in cands if c[2] != "prior"]
 
 
 def main():

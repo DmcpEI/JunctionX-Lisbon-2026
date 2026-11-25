@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marco</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7-3.5 7-9.5V5.5L12 3 5 5.5v6C5 17.5 12 21 12 21z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-twins" viewBox="0 0 24 24"><rect x="2" y="6" width="8" height="12" rx="1.5"/><rect x="14" y="6" width="8" height="12" rx="1.5"/><path d="M10 12h4"/></symbol>
+    <symbol id="i-pano" viewBox="0 0 24 24"><path d="M3 6.5c6-2 12-2 18 0v11c-6-2-12-2-18 0z"/><path d="m7 14 3-3 3 3 2-2 3 3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-sat" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 14l5-4 4 3 4-5 5 4"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M9 7V4h6v3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><img src="icon.svg" alt=""></span>
+    <span class="name">Marco</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" data-tab="library"><svg class="i"><use href="#i-grid"/></svg>Library</button>
+    <button role="tab" aria-selected="false" data-tab="solve" disabled><svg class="i"><use href="#i-pin"/></svg>Solve</button>
+    <button role="tab" aria-selected="false" data-tab="twins"><svg class="i"><use href="#i-twins"/></svg>Look-alikes</button>
+  </nav>
+  <div class="tools">
+    <button id="trust" class="badge" aria-haspopup="dialog" aria-expanded="false">
+      <svg class="i"><use href="#i-lock"/></svg><span>Local · Claude only when you ask</span><i class="dot"></i>
+    </button>
+    <button id="settings" class="icon-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#i-sliders"/></svg></button>
+    <div id="trust-pop" class="pop" role="dialog" aria-label="Privacy" hidden>
+      <h4><svg class="i"><use href="#i-shield"/></svg>What leaves this computer</h4>
+      <p>Signs are read by Apple Vision and the scene by a local model (Gemma 4 through Ollama). Panoramas stay in Marco's folder.</p>
+      <p>Map searches go to OpenStreetMap services. When you press <b>Ask Claude</b>, views of that one panorama go to Claude through your own Claude Code login: with a subscription, nothing is billed per use.</p>
+      <dl>
+        <dt>Server</dt><dd>127.0.0.1 only</dd>
+        <dt>Library</dt><dd id="pop-home">—</dd>
+        <dt>Scene model</dt><dd id="pop-model">—</dd>
+        <dt>Claude</dt><dd id="pop-claude">—</dd>
+      </dl>
+    </div>
+    <div id="settings-pop" class="pop" role="dialog" aria-label="Settings" hidden>
+      <h4>Settings</h4>
+      <label class="check"><input type="checkbox" id="opt-key"><span>Show scores from the answer key<span class="caption">Where the true location is known. Leave off while you practise.</span></span></label>
+      <label class="check"><input type="checkbox" id="opt-ask"><span>Let Claude ask me questions<span class="caption">Multiple choice, at most 4 options. Each costs 5% of that panorama's score.</span></span></label>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- library -->
+  <section id="library" class="panel" role="tabpanel">
+    <div id="empty" class="empty" hidden>
+      <div class="dropcard" id="drop">
+        <div class="hero-icon"><svg class="i"><use href="#i-pano"/></svg></div>
+        <h1>Where was this 360º panorama taken?</h1>
+        <p>Drop equirectangular panoramas (2:1 JPG) here. Marco reads their signs, compares them with places you have already located, and lets Claude investigate the hard ones, with you answering its questions.</p>
+        <div class="row">
+          <button class="btn primary" id="pick"><svg class="i"><use href="#i-upload"/></svg>Choose panoramas</button>
+          <button class="btn" id="junctionx" hidden><svg class="i"><use href="#i-flag"/></svg>Load the JunctionX 2026 sets</button>
+        </div>
+      </div>
+      <ul class="facts">
+        <li><svg class="i"><use href="#i-text"/></svg><div><b>Reads the panorama</b>Signs and plates all around, on this Mac; the scene with a local model.</div></li>
+        <li><svg class="i"><use href="#i-eye"/></svg><div><b>Remembers places</b>Every panorama you locate helps recognise the next one taken nearby.</div></li>
+        <li><svg class="i"><use href="#i-sparkle"/></svg><div><b>Claude when you ask</b>Zooms, searches, checks the map and satellite view, and asks you when torn.</div></li>
+      </ul>
+    </div>
+    <div id="lib" class="wrap" hidden>
+      <div class="lib-head">
+        <div><h2>Library</h2><p class="caption" id="lib-sub"></p></div>
+        <div class="toolbar">
+          <button class="btn" id="read-all"><svg class="i"><use href="#i-text"/></svg>Read all unread</button>
+          <button class="btn" id="ask-all"><svg class="i"><use href="#i-sparkle"/></svg>Ask Claude for all to solve</button>
+          <a class="btn" href="/api/export.csv" download><svg class="i"><use href="#i-download"/></svg>Answers (CSV)</a>
+          <button class="btn primary" id="add"><svg class="i"><use href="#i-upload"/></svg>Add</button>
+        </div>
+      </div>
+      <div class="cards" id="totals"></div>
+      <div class="toolbar">
+        <div class="seg" id="filter" role="group" aria-label="Show">
+          <button aria-pressed="true" data-f="solve">To solve</button>
+          <button aria-pressed="false" data-f="known">Located</button>
+          <button aria-pressed="false" data-f="all">All</button>
+        </div>
+        <select id="set-filter" aria-label="Set"></select>
+        <span class="grow"></span>
+        <div class="legend"><span><i class="text"></i>text read</span><span><i class="prior"></i>scene</span><span><i class="similar"></i>look-alikes</span><span><i class="agent"></i>Claude</span></div>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+    <input type="file" id="file" accept="image/jpeg" multiple hidden>
+  </section>
+
+  <!-- solve -->
+  <section id="solve" role="tabpanel" hidden>
+    <div class="solve">
+      <div class="stage">
+        <div class="viewer" id="viewer">
+          <canvas id="gl"></canvas>
+          <div id="markers"></div>
+          <div class="loading" id="viewer-loading">Loading panorama…</div>
+          <div class="hud">
+            <button class="icon-btn" id="zoom-in" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+            <button class="icon-btn" id="zoom-out" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+            <button class="icon-btn" id="look-reset" aria-label="Look ahead"><svg class="i"><use href="#i-reset"/></svg></button>
+            <span class="chip num" id="look"></span>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div class="map-tools">
+            <div class="search">
+              <input type="search" id="geo-q" placeholder="Find a place (to pin it yourself, ×0.5)" autocomplete="off">
+              <ul class="results" id="geo-results" hidden></ul>
+            </div>
+            <button class="btn small" id="pin-mode" aria-pressed="false"><svg class="i"><use href="#i-pin"/></svg>Place a point ×0.5</button>
+          </div>
+        </div>
+      </div>
+      <aside class="side"><div class="side-body" id="side"></div></aside>
+    </div>
+  </section>
+
+  <!-- look-alikes -->
+  <section id="twins" class="panel" role="tabpanel" hidden>
+    <div class="wrap">
+      <div>
+        <h2>Far apart, alike</h2>
+        <p class="caption">Located panoramas that look the most alike to the on-device image comparison but lie at least 20 km apart: the "multi-sets of places that are far apart but yet are quite similar" the challenge set out to find.</p>
+      </div>
+      <div class="twins-map" id="twins-map"></div>
+      <div class="twins" id="twins-list"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+<script src="vendor/leaflet.js"></script>
+<script src="viewer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

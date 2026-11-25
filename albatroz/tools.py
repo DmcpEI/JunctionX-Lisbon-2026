@@ -12,6 +12,8 @@ import datetime as dt
 import io
 import json
 import math
+import os
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -22,7 +24,7 @@ from PIL import Image, ImageDraw
 from geo import SSL, UA, nominatim, photon, surroundings
 from views import load, perspective
 
-OUT = Path(__file__).parent / "work" / "agent_files"
+OUT = Path(os.environ.get("MARCO_FILES") or Path(__file__).parent / "work" / "agent_files")
 
 
 def save(img, name):
@@ -94,9 +96,10 @@ def sun_in_pano(pano):
 
 
 def sun(pano, lat, lon):
-    name = Path(pano).stem
-    d, t = name.split("_")[1:3]
-    local = dt.datetime.strptime(d + t, "%Y%m%d%H%M%S")
+    stamp = re.search(r"(20\d{6})[_-]?(\d{6})", Path(pano).stem)
+    if not stamp:
+        return "the file name carries no capture time (YYYYMMDD_hhmmss), so the sun cannot be placed; use shadows"
+    local = dt.datetime.strptime("".join(stamp.groups()), "%Y%m%d%H%M%S")
     out = []
     for zone, label in ((0, "Portugal winter"), (1, "Portugal summer / Spain-France winter"), (2, "Spain-France summer")):
         az, el = sun_position(float(lat), float(lon), local - dt.timedelta(hours=zone))
@@ -110,8 +113,10 @@ def sun(pano, lat, lon):
     return "\n".join(out)
 
 
-if __name__ == "__main__":
-    cmd, *a = sys.argv[1:]
+def main(argv):
+    if not argv:
+        sys.exit(__doc__)
+    cmd, *a = argv
     if cmd == "view":
         print(view(*a))
     elif cmd == "geocode":
@@ -125,3 +130,7 @@ if __name__ == "__main__":
         print(sun(*a))
     else:
         sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

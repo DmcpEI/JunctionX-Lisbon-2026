@@ -4,12 +4,14 @@ logged into (here the claude.ai subscription, so no API billing; the cost in the
 The session runs in its own folder holding only the views of this panorama (and a copy of it for zooming), so it
 cannot read the answer key. It may run only the toolbox (tools.py), search the web and read images. Its whole
 conversation is kept as JSON (the challenge requires the logs), and it must write its candidates to answer.json.
+With `ask`, it may instead stop with one multiple-choice question; resume() carries on with the human's answer or a cue.
 
     python agent.py IMG_20260911_125512_00_749.jpg          # one panorama
     python agent.py --stage 1 --limit 5                      # several
 """
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -18,12 +20,17 @@ from pathlib import Path
 
 from PIL import Image
 
+from tools import OUT as FILES
 from views import load, perspective
 
 HERE = Path(__file__).resolve().parent
-PY = HERE / ".venv/bin/python"
+if getattr(sys, "frozen", False):  # the packaged app runs the toolbox itself: Marco --tools <command> ...
+    PY, TOOLS = Path(sys.executable), "--tools"
+else:
+    PY, TOOLS = HERE / ".venv/bin/python", HERE / "tools.py"
 WORK = HERE / "work" / "agent"
-KEY = {k["file"]: k for k in json.loads((HERE / "data/key/locations.json").read_text())}
+_KEY = HERE / "data/key/locations.json"
+KEY = {k["file"]: k for k in json.loads(_KEY.read_text())} if _KEY.exists() else {}
 
 PROMPT = """You are locating a 360-degree panorama for a geolocation challenge. Mostly mainland Portugal (often the
 Lisbon area and the Tejo valley), sometimes Spain or France. Ground level, daylight, taken {date} at {time}
@@ -59,21 +66,35 @@ message with the same JSON:
 {{"candidates": [{{"lat": 0.0, "lon": 0.0, "probability": 0.0, "evidence": "..."}}], "summary": "..."}}
 with up to 10 candidates, probabilities summing to at most 1."""
 
+ASK = """
 
-def prepare(file, folder):
+A human is available. Before you finish, if your best candidate is below about 90% likely, ask them ONE
+multiple-choice question: the one whose answer would most change your list (a feature they can check in the image,
+a zone, which of your candidate regions). Each question costs 5% of this panorama's score, which pays off whenever
+it can settle a real doubt; do not ask when you are already sure.
+To ask, write {answer} with your current candidates plus the question, and stop:
+{{"question": {{"text": "...", "options": ["...", "..."]}}, "candidates": [...], "summary": "..."}}
+(2 to 4 short options). The answer will come back in this conversation."""
+
+
+def safe(name):
+    """The file name as the agent sees it: plain characters only, so it is safe inside the allowed commands."""
+    return re.sub(r"[^\w.-]+", "_", Path(name).name)
+
+
+def prepare(src, name, folder):
     folder.mkdir(parents=True, exist_ok=True)
-    pano = load(HERE / "data/panoramas" / file)
+    pano = load(src)
     Image.fromarray(pano).resize((2400, 1200)).save(folder / "overview.jpg", quality=85)
     for yaw in range(-180, 180, 45):
         Image.fromarray(perspective(pano, yaw, 0, 90, 1024, 768)).save(folder / f"view_{yaw}.jpg", quality=85)
-    shutil.copy(HERE / "data/panoramas" / file, folder / file)
+    shutil.copy(src, folder / name)
 
 
-def ocr_hint(file):
-    path = HERE / "work/ocr" / f"{Path(file).stem}.json"
-    if not path.exists():
+def ocr_hint(ocr):
+    if not ocr:
         return "(none)"
-    texts = [f"{t['text']} (yaw {t['yaw']:.0f})" for t in json.loads(path.read_text())["texts"] if t["conf"] >= 0.5]
+    texts = [f"{t['text']} (yaw {t['yaw']:.0f})" for t in ocr["texts"] if t["conf"] >= 0.5]
     return "; ".join(texts[:40]) or "(none)"
 
 
@@ -84,6 +105,8 @@ def from_log(folder):
             continue
         text = json.loads(line).get("result") or ""
         start = text.find('{"candidates"')
+        if start < 0:
+            start = text.find('{"question"')
         if start < 0:
             break
         depth = 0
@@ -99,36 +122,144 @@ def from_log(folder):
     return {"candidates": []}
 
 
-def run(file, model=None, minutes=10):
-    k = KEY[file]
-    folder = WORK / Path(file).stem
-    if (folder / "answer.json").exists():
-        return json.loads((folder / "answer.json").read_text())
-    prepare(file, folder)
-    date, time_ = k["captured"].split(" ")
-    scale = ("theta = 2/(1 + d/100 m): 100 m off halves the score" if k["urban"]
-             else "theta = 2/(1 + d/10 km): 10 km off halves the score")
-    prompt = PROMPT.format(date=date, time=time_[:5], label="Urban" if k["urban"] else "non-Urban", ocr=ocr_hint(file),
-                           py=PY, tools=HERE / "tools.py", scale=scale, minutes=minutes, name=file,
-                           answer=folder / "answer.json")
-    tools = f"Bash({PY} {HERE / 'tools.py'}:*),Read,Write({folder / 'answer.json'}),WebSearch,WebFetch"
+def claude(folder, prompt, minutes, model=None, resume=None):
+    # Edit(//absolute path) is the rule that allows the Write tool there; Write(/path) is read as relative and denied,
+    # which is why the evaluation's answers came from the final message (from_log)
+    tools = f"Bash({PY} {TOOLS}:*),Read,Edit(/{folder / 'answer.json'}),WebSearch,WebFetch"
     cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--allowedTools", tools,
            "--setting-sources", "project", "--strict-mcp-config",  # no personal hooks, plugins or MCP servers
-           "--add-dir", str(HERE / "work/agent_files")] + (["--model", model] if model else [])
-    started = time.time()
-    with open(folder / "log.jsonl", "w") as log:
+           "--add-dir", str(FILES.resolve())] + (["--model", model] if model else []) + (["--resume", resume] if resume else [])
+    with open(folder / "log.jsonl", "a") as log:
         try:
             subprocess.run(cmd, cwd=folder, stdout=log, stderr=subprocess.STDOUT, timeout=minutes * 60 + 300)
         except subprocess.TimeoutExpired:
             pass
-    (folder / file).unlink(missing_ok=True)  # keep only the views and the log
+
+
+def finish(folder, started, name, previous=None):
+    (folder / name).unlink(missing_ok=True)  # keep only the views and the log
     answer = json.loads((folder / "answer.json").read_text()) if (folder / "answer.json").exists() else from_log(folder)
-    if not answer.get("candidates"):  # usage limit, timeout or crash: keep the log, leave it to be run again
+    if not answer.get("candidates") and not answer.get("question"):  # usage limit, timeout or crash: run it again
         (folder / "answer.json").unlink(missing_ok=True)
+        if previous:
+            (folder / "answer.json").write_text(previous)
         return {"candidates": [], "failed": True}
     answer["seconds"] = round(time.time() - started)
     (folder / "answer.json").write_text(json.dumps(answer, ensure_ascii=False, indent=1))
     return answer
+
+
+def session(folder, src, name, captured, urban, ocr=None, ask=False, minutes=10, model=None):
+    """A fresh session on one panorama. src: the image; name: its original file name (the toolbox reads the capture
+    time from it). -> the answer: candidates, summary, and a question when `ask` allowed one."""
+    folder, name = Path(folder), safe(name)
+    prepare(src, name, folder)
+    date, time_ = captured.split(" ") if captured else ("on an unknown date", "an unknown time")
+    scale = ("theta = 2/(1 + d/100 m): 100 m off halves the score" if urban
+             else "theta = 2/(1 + d/10 km): 10 km off halves the score")
+    prompt = PROMPT.format(date=date, time=time_[:5], label="Urban" if urban else "non-Urban", ocr=ocr_hint(ocr),
+                           py=PY, tools=TOOLS, scale=scale, minutes=minutes, name=name,
+                           answer=folder / "answer.json")
+    if ask:
+        prompt += ASK.format(answer=folder / "answer.json")
+    started = time.time()
+    claude(folder, prompt, minutes, model)
+    return finish(folder, started, name)
+
+
+def resume(folder, src, name, message, ask=False, minutes=6, model=None):
+    """Carries the same session on with the human's answer to its question, or a cue."""
+    folder, name = Path(folder), safe(name)
+    sid = next((json.loads(line).get("session_id") for line in (folder / "log.jsonl").read_text().splitlines()
+                if '"subtype":"init"' in line), None)
+    if not sid:
+        raise ValueError("no Claude session to continue")
+    shutil.copy(src, folder / name)
+    previous = (folder / "answer.json").read_text() if (folder / "answer.json").exists() else None
+    (folder / "answer.json").unlink(missing_ok=True)
+    with open(folder / "log.jsonl", "a") as log:
+        log.write(json.dumps({"type": "human", "text": message, "t": time.time()}, ensure_ascii=False) + "\n")
+    prompt = (f"{message}\n\nCarry on, then write {folder / 'answer.json'} again with your updated candidates, as before."
+              + ("" if ask else " Do not ask further questions."))
+    started = time.time()
+    claude(folder, prompt, minutes, model, resume=sid)
+    return finish(folder, started, name, previous)
+
+
+def _text(content):
+    if isinstance(content, str):
+        return content
+    return "\n".join(c.get("text", "") for c in content or [] if isinstance(c, dict) and c.get("type") == "text")
+
+
+def steps(folder):
+    """What the agent did, readable: [{kind, text, image?}] from log.jsonl."""
+    path = Path(folder) / "log.jsonl"
+    if not path.exists():
+        return []
+    lines = []
+    for line in path.read_text().splitlines():
+        try:
+            lines.append(json.loads(line))
+        except ValueError:
+            continue
+    results = {c["tool_use_id"]: _text(c.get("content")) for m in lines if m.get("type") == "user"
+               for c in (m.get("message") or {}).get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_result"}
+    out, shown = [], set()
+    for m in lines:
+        if m.get("type") == "human":
+            out.append({"kind": "human", "text": m["text"]})
+        if m.get("type") != "assistant":
+            continue
+        for c in m["message"].get("content") or []:
+            if c.get("type") == "text" and c["text"].strip():
+                out.append({"kind": "note", "text": c["text"].strip()[:1500]})
+            elif c.get("type") == "tool_use":
+                step = describe(c["name"], c.get("input") or {}, results.get(c["id"], ""))
+                if step.get("image") in shown:
+                    continue
+                if step.get("image"):
+                    shown.add(step["image"])
+                out.append(step)
+    return out
+
+
+def describe(name, args, result):
+    if name == "Bash":
+        m = re.search(r"(?:tools\.py|--tools)\s+(\w+)\s*(.*)", args.get("command", ""))
+        if not m:
+            return {"kind": "note", "text": args.get("command", "")[:200]}
+        sub, rest = m.group(1), m.group(2).split()
+        image = result.strip().splitlines()[-1] if sub in ("view", "sat") and result.strip() else None
+        text = {"view": lambda: f"Zoomed in: yaw {rest[1]}°, pitch {rest[2]}°, field of view {rest[3]}°" if len(rest) > 3 else "Zoomed in",
+                "geocode": lambda: f"Map search: {' '.join(rest).strip(chr(34))}",
+                "near": lambda: f"OpenStreetMap around {', '.join(rest[:2])}",
+                "sat": lambda: f"Satellite view at {', '.join(rest[:2])}",
+                "sun": lambda: f"Sun position at {', '.join(rest[1:3])}"}.get(sub, lambda: sub)()
+        return {"kind": sub if sub in ("view", "geocode", "near", "sat", "sun") else "note", "text": text,
+                **({"image": image} if image and image.endswith(".jpg") else {})}
+    if name == "Read":
+        p = args.get("file_path", "")
+        return {"kind": "look", "text": f"Looked at {Path(p).name}", **({"image": p} if p.endswith(".jpg") else {})}
+    if name == "WebSearch":
+        return {"kind": "search", "text": f"Web search: {args.get('query', '')}"}
+    if name == "WebFetch":
+        return {"kind": "fetch", "text": f"Read {args.get('url', '')}"}
+    if name == "Write":
+        return {"kind": "write", "text": "Wrote its answer"}
+    return {"kind": "note", "text": name}
+
+
+def run(file, model=None, minutes=10):
+    """The evaluation: one panorama of the organisers' sets, no human help."""
+    k = KEY[file]
+    folder = WORK / Path(file).stem
+    if (folder / "answer.json").exists():
+        return json.loads((folder / "answer.json").read_text())
+    ocr_path = HERE / "work/ocr" / f"{Path(file).stem}.json"
+    ocr = json.loads(ocr_path.read_text()) if ocr_path.exists() else None
+    (folder / "log.jsonl").unlink(missing_ok=True)
+    return session(folder, HERE / "data/panoramas" / file, file, k["captured"], k["urban"], ocr, False, minutes, model)
 
 
 if __name__ == "__main__":

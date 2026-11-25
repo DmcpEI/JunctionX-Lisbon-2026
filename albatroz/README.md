@@ -143,10 +143,76 @@ Scoring run, per team (5 panoramas + the Special One x3; maximum 128 408):
   all 78, and because the organiser seems to have avoided giving a team the same moment in its training and run
   sets, so site recognition rarely fires.
 - **D** knows every team's training set. It reaches 59 690 (about 7 500 per panorama-equivalent) because the
-  organiser gave different teams panoramas taken the same minute at the same spot; no single team had that, so it
-  is an upper bound, not a result.
+  organiser gave different teams panoramas taken the same minute at the same spot, and four run images (Vitoria,
+  Roncesvalles, Limoges, Mouraria) were handed out, identical, in another team's second training set. No single team
+  had all of that, so it is an upper bound, not a result.
+
+## Rematch: with the Claude agent
+
+The cloud step was first skipped to avoid paying for it. `claude` here is logged in with a claude.ai subscription,
+not an API key, so the agent costs nothing per use (the dollar figure in its logs is notional); the 32 runs used
+about 2% of the five-hour and 14% of the weekly allowance. Variants E and F were added and committed (`abb1f59`)
+before the agent saw any scoring-run panorama, then `agent.py` ran once on each of the 32 (one fresh, sandboxed
+Claude Code session per panorama, Opus 5.5, 10-minute budget, no human help; median 96 s, at most 269 s). The
+scores come from `evaluate.py` (output in `work/run_evaluation_agent.txt`).
+
+| Team's run | A: any team | E: A + Claude agent | F: B + Claude agent |
+| --- | --- | --- | --- |
+| Don't know yet | 20 672 | 81 774 | 87 706 |
+| Erasmus Team | 9 796 | 22 943 | 37 707 |
+| IEEEXperts | 12 421 | 50 232 | 55 427 |
+| Ironclad Enjoyers | 19 494 | 65 129 | 71 823 |
+| Replay III | 13 247 | 58 938 | 61 071 |
+| The winning team | 8 165 | 52 181 | 61 985 |
+| **Mean** | **13 966** | **55 200** | **62 620** |
+
+- **E** is what any team could have done with the agent and no help: about 6 900 per panorama-equivalent, four times
+  the local solver, and above D (every team's training set) without knowing any location.
+- Urban: the agent's first candidate was within 100 m on 7 of 13 panoramas (median error 21 m): Jardim do Torel,
+  Mouraria, Charneca, Rua Bempostinha, Marvila, Vitoria. Rural: within 1 km on 7 of 19 (Almourol, Roncesvalles,
+  the Santa Margarida army camp, the Vila Franca bridge, a Chalcolithic dig), but over 25 km on most of the rest:
+  flat Tejo farmland and cork-oak montado stay hard.
+- The Special One (Santa Margarida, x3) was solved within 110 m twice; the Oeiras windmill (x3) was 15 km off.
+- A permission slip, found afterwards: the rule meant to let the agent write `answer.json` was written as
+  `Write(/abs/path)`, which Claude Code reads as a relative path, so 31 of 32 writes were refused and the answer was
+  taken from the session's final message (the fallback in `from_log`, designed for this). The scores are unaffected;
+  the app uses `Edit(//abs/path)`, which works.
 
 For reference, the event winner reported 9 801 per panorama on its own 20-panorama test set (Claude agents with web
-search and map verification), which is not comparable with these numbers. The actual team scores were never shared.
-A two-panorama pilot of a Claude agent in this repo (`agent.py`) put Leiria castle within 10 m (13 852) and a Tejo
-road 59 km off (2 314) at about $0.40-0.65 each; it was not run further because the rematch is local only.
+search and map verification, about 65 m average urban error). That test set is not this scoring run, and the actual
+team scores were never shared, so the comparison is only indicative: on the real run, the same kind of agent here
+reaches about 6 900 per panorama with no human help and about 7 800 with the photographer's habits.
+
+## Marco: the app
+
+`marco/` is the product around all of this: a Mac app (or a local web page) to locate 360º panoramas with the
+solver and Claude, with a human in the loop under the challenge's rules.
+
+    uv pip install --python .venv/bin/python pywebview      # once
+    .venv/bin/python marco/app.py                            # the Mac app
+    .venv/bin/python marco/server.py                         # or http://127.0.0.1:8768 in a browser
+    sh marco/build_mac.sh                                    # dist/Marco.app
+
+- **Library**: drop panoramas in, or load the JunctionX sets with the answer key (training panoramas become located
+  references, the scoring run stays to be solved). Expected score per panorama and in total; the answer-key score
+  only when switched on in Settings. Answers export as CSV (10 ranked points each, with the help factor).
+- **Solve**: a WebGL 360º viewer with the text read on the Mac pinned where it was found (click a word to look at
+  it), and a map of the candidates coloured by source (Claude, text, look-alike, fallback), the chosen answer and,
+  when the key is on, the truth.
+  - *Read the panorama*: Apple Vision text all around, Gemma 4 scene (if Ollama runs), feature prints compared with
+    every located panorama.
+  - *Ask Claude*: the evaluated agent, on the user's own Claude Code login, with every step shown (zooms, satellite
+    views, searches) as it works. With questions on, it may stop and ask a multiple-choice question (x0.95); the
+    user can also send a cue (x0.8, at most 1000 characters, no place names) or pin a place themselves (x0.5). Each
+    continues the same Claude session.
+  - Any candidate can be chosen as the answer instead of the solver's pick.
+  - *Interaction log*: the whole history of a panorama as JSON, Claude's messages verbatim, as the brief requires.
+- **Look-alikes**: located panoramas that the image comparison finds most alike but that lie 20 km or more apart,
+  the "far apart but quite similar" places the brief's "After the challenge" asks for.
+- Local first: the server listens on 127.0.0.1 only and refuses writes without its `X-Marco` header; panoramas stay
+  in `~/Library/Application Support/Marco` (imported JunctionX images are referenced, not copied). Map searches go
+  to OpenStreetMap services, and only *Ask Claude* sends one panorama's views to Claude.
+- On the JunctionX run, Marco's expected score for the 28 run panoramas not also in a training set (259 106) was
+  close to what the answer key gives (266 570): its confidence is roughly calibrated.
+- `marco/tests/smoke.mjs` drives headless Chrome through the main flows (15 checks). There are no screenshots in
+  the repo: they would show the organisers' photos, which are not for public distribution.
