@@ -57,8 +57,9 @@ def distance(a, b):
     return 2 * 6371000 * math.asin(math.sqrt(min(1.0, h)))
 
 
-def photon(text, limit=10, near=None):
-    """Free-text place search (komoot Photon, OSM data). -> [(lat, lon, label)]."""
+def photon(text, limit=10, near=None, kinds=False):
+    """Free-text place search (komoot Photon, OSM data), Portugal, Spain and France only.
+    -> [(lat, lon, label)], or with kinds=True [(lat, lon, label, osm_value, osm_key)]."""
     q = {"q": text, "limit": limit}
     if near:
         q.update(lat=near[0], lon=near[1])
@@ -67,9 +68,9 @@ def photon(text, limit=10, near=None):
     for f in d.get("features", []):
         lon, lat = f["geometry"]["coordinates"]
         p = f["properties"]
-        if BOX[0] <= lon <= BOX[2] and BOX[1] <= lat <= BOX[3]:
+        if BOX[0] <= lon <= BOX[2] and BOX[1] <= lat <= BOX[3] and p.get("countrycode", "").upper() in ("PT", "ES", "FR"):
             label = ", ".join(str(p[k]) for k in ("name", "street", "city", "county", "country") if p.get(k))
-            out.append((lat, lon, label))
+            out.append((lat, lon, label) if not kinds else (lat, lon, label, p.get("osm_value", ""), p.get("osm_key", "")))
     return out
 
 
