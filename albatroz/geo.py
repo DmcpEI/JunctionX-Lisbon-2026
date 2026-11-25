@@ -74,6 +74,32 @@ def photon(text, limit=10, near=None, kinds=False):
     return out
 
 
+def world(text, limit=8):
+    """Place search anywhere (Photon) -> [(lat, lon, label, osm_value)]."""
+    d = fetch(f"https://photon.komoot.io/api/?{urllib.parse.urlencode({'q': text, 'limit': limit})}") or {}
+    out = []
+    for f in d.get("features", []):
+        lon, lat = f["geometry"]["coordinates"]
+        p = f["properties"]
+        label = ", ".join(str(p[k]) for k in ("name", "street", "city", "state", "country") if p.get(k))
+        out.append((lat, lon, label, p.get("osm_value", "")))
+    return out
+
+
+def reverse(lat, lon):
+    """A short human name for a point ("Rua X, Lisboa, Portugal"), or None."""
+    q = urllib.parse.urlencode({"lat": f"{lat:.5f}", "lon": f"{lon:.5f}", "format": "jsonv2", "zoom": 18})
+    d = fetch(f"https://nominatim.openstreetmap.org/reverse?{q}") or {}
+    a = d.get("address") or {}
+    parts = [d.get("name") or a.get("road"), a.get("village") or a.get("town") or a.get("city") or a.get("municipality"),
+             a.get("state") or a.get("county"), a.get("country")]
+    seen = []
+    for x in parts:
+        if x and x not in seen:
+            seen.append(x)
+    return ", ".join(seen) or None
+
+
 def nominatim(text, limit=10):
     q = urllib.parse.urlencode({"q": text, "format": "jsonv2", "limit": limit, "countrycodes": COUNTRIES})
     d = fetch(f"https://nominatim.openstreetmap.org/search?{q}") or []

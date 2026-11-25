@@ -1,7 +1,9 @@
 """Tools for the Claude agent, as a command line (the agent runs them through Bash; images come back as files it reads).
 
     python tools.py view  PANO yaw pitch fov            -> a 1280x960 perspective view, path printed
+    python tools.py zoom  PHOTO x y width               -> a crop of an ordinary photo (fractions 0-1), path printed
     python tools.py geocode "text"                       -> places in Portugal/Spain/France
+    python tools.py find  "text"                         -> places anywhere in the world
     python tools.py near  lat lon [radius_m]             -> what OpenStreetMap has around a point
     python tools.py sat   lat lon [zoom]                 -> satellite image (Esri World Imagery) centred on the point
     python tools.py sun   PANO lat lon                   -> sun position at capture time and the panorama's heading
@@ -21,9 +23,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from geo import SSL, UA, nominatim, photon, surroundings
+from geo import SSL, UA, nominatim, photon, surroundings, world
+from photo import meta, utc
 from views import load, perspective
 
+STAMP = re.compile(r"(20\d{6})[_-]?(\d{6})")
 OUT = Path(os.environ.get("MARCO_FILES") or Path(__file__).parent / "work" / "agent_files")
 
 
@@ -37,6 +41,18 @@ def save(img, name):
 def view(pano, yaw, pitch, fov):
     arr = perspective(load(pano), float(yaw), float(pitch), float(fov), 1280, 960)
     return save(Image.fromarray(arr), f"{Path(pano).stem}_y{float(yaw):.0f}_p{float(pitch):.0f}_f{float(fov):.0f}.jpg")
+
+
+def zoom(photo, x, y, w):
+    """The part of an ordinary photo centred on (x, y), w wide (all fractions of the photo), 4:3, 1280 px wide."""
+    img = Image.open(photo).convert("RGB")
+    W, H = img.size
+    x, y, w = float(x), float(y), min(1.0, max(0.02, float(w)))
+    cw, ch = w * W, min(H, w * W * 0.75)
+    left = min(max(0, x * W - cw / 2), W - cw)
+    top = min(max(0, y * H - ch / 2), H - ch)
+    crop = img.crop((round(left), round(top), round(left + cw), round(top + ch))).resize((1280, round(1280 * ch / cw)))
+    return save(crop, f"{Path(photo).stem}_x{x:.2f}_y{y:.2f}_w{w:.2f}.jpg")
 
 
 def tile(z, x, y):
@@ -96,14 +112,29 @@ def sun_in_pano(pano):
 
 
 def sun(pano, lat, lon):
-    stamp = re.search(r"(20\d{6})[_-]?(\d{6})", Path(pano).stem)
-    if not stamp:
-        return "the file name carries no capture time (YYYYMMDD_hhmmss), so the sun cannot be placed; use shadows"
-    local = dt.datetime.strptime("".join(stamp.groups()), "%Y%m%d%H%M%S")
+    info = meta(pano)
+    if not info["captured"]:
+        return "the photo carries no capture time, so the sun cannot be placed; use shadows"
+    lat, lon = float(lat), float(lon)
+    local = dt.datetime.strptime(info["captured"], "%Y-%m-%d %H:%M:%S")
+    exact = utc(info["captured"], info["offset"])
     out = []
-    for zone, label in ((0, "Portugal winter"), (1, "Portugal summer / Spain-France winter"), (2, "Spain-France summer")):
-        az, el = sun_position(float(lat), float(lon), local - dt.timedelta(hours=zone))
-        out.append(f"if the camera clock was UTC+{zone} ({label}): sun azimuth {az:.0f}°, elevation {el:.0f}°")
+    if exact:
+        az, el = sun_position(lat, lon, exact)
+        out.append(f"camera clock UTC{info['offset']} (recorded): sun azimuth {az:.0f}°, elevation {el:.0f}°")
+    elif STAMP.search(Path(pano).stem) and abs(info["size"][0] / info["size"][1] - 2) < 0.05:  # a challenge panorama
+        for zone, label in ((0, "Portugal winter"), (1, "Portugal summer / Spain-France winter"), (2, "Spain-France summer")):
+            az, el = sun_position(lat, lon, local - dt.timedelta(hours=zone))
+            out.append(f"if the camera clock was UTC+{zone} ({label}): sun azimuth {az:.0f}°, elevation {el:.0f}°")
+    else:
+        base = round(lon / 15)
+        for zone in (base, base + 1):
+            az, el = sun_position(lat, lon, local - dt.timedelta(hours=zone))
+            out.append(f"if the camera clock was UTC{zone:+d} (time zone unknown): sun azimuth {az:.0f}°, elevation {el:.0f}°")
+    if abs(info["size"][0] / info["size"][1] - 2) > 0.05:
+        if info["heading"] is not None:
+            out.append(f"the camera recorded a compass heading of {info['heading']:.0f}° (direction it faced)")
+        return "\n".join(out + ["an ordinary photo: compare these with the shadows and the lit sides of things"])
     seen = sun_in_pano(pano)
     if seen:
         out.append(f"the brightest blob above the horizon (likely the sun) is at yaw {seen[0]:.0f}°, pitch {seen[1]:.0f}°."
@@ -119,6 +150,10 @@ def main(argv):
     cmd, *a = argv
     if cmd == "view":
         print(view(*a))
+    elif cmd == "zoom":
+        print(zoom(*a))
+    elif cmd == "find":
+        print(json.dumps([{"lat": h[0], "lon": h[1], "name": h[2], "type": h[3]} for h in world(a[0])], ensure_ascii=False, indent=1))
     elif cmd == "geocode":
         hits = photon(a[0], limit=8, kinds=True) or [(lat, lon, label, "", "") for lat, lon, label in nominatim(a[0], 8)]
         print(json.dumps([{"lat": h[0], "lon": h[1], "name": h[2], "type": h[3]} for h in hits], ensure_ascii=False, indent=1))
