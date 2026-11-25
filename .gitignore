@@ -6,3 +6,5 @@ __pycache__/
 nos/out/
 nos/rasura/build/
 nos/rasura/dist/
+quantumtrace/cifra/build/
+quantumtrace/cifra/dist/

@@ -107,13 +107,17 @@ def write_baseline(findings, path, reason):
     Path(path).write_text(json.dumps({"accepted": keep}, indent=1))
 
 
-def scan(root):
+def scan(root, progress=None):
+    """All findings under a file or folder. `progress(done, total, path)` is called per file, if given."""
     root = Path(root)
     files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file()
                                                 and not SKIP & set(p.relative_to(root).parts))
     found = []
-    for p in files:
-        found += scan_file(p, p.name if root.is_file() else str(p.relative_to(root)))
+    for n, p in enumerate(files):
+        rel = p.name if root.is_file() else str(p.relative_to(root))
+        if progress:
+            progress(n, len(files), rel)
+        found += scan_file(p, rel)
     return merge(found)
 
 

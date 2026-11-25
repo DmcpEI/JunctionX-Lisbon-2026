@@ -1,0 +1,37 @@
+name: Cifra post-quantum scan
+description: Inventory quantum-vulnerable cryptography (code, configs, certificates, captures, AWS exports) and fail on new critical findings.
+inputs:
+  path:
+    description: Folder to scan
+    default: .
+  fail-on:
+    description: critical, medium, or none
+    default: critical
+  baseline:
+    description: Accepted findings (create with scan.py --update-baseline); ignored if the file does not exist
+    default: .cifra-baseline.json
+  sarif:
+    description: Where to write the SARIF file
+    default: cifra.sarif
+  upload-sarif:
+    description: Upload to GitHub code scanning (needs code scanning enabled on the repository)
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Scan
+      shell: bash
+      run: |
+        args=("${{ inputs.path }}" --sarif "${{ inputs.sarif }}" --cbom cifra.cdx.json --html cifra-report.html)
+        [ -f "${{ inputs.baseline }}" ] && args+=(--baseline "${{ inputs.baseline }}")
+        [ "${{ inputs.fail-on }}" != "none" ] && args+=(--fail-on "${{ inputs.fail-on }}")
+        python "${{ github.action_path }}/scan.py" "${args[@]}" | tail -n 3
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif }}
+        category: cifra

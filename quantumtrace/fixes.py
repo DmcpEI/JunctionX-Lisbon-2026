@@ -118,7 +118,9 @@ def suggest(f, source=None):
     elif low.endswith(".pub") or "authorized_keys" in low:
         out["snippet"] = "ssh-keygen -t ed25519 -a 100"
         out["advice"] = "Replace RSA/ECDSA keys with Ed25519 now; post-quantum SSH user keys are not standard yet."
-    elif asset in ("TLS 1.0", "TLS 1.1", "X25519", "ECDH", "DH", "RSA", "plaintext") and where:
+    elif asset == "plaintext" and where:
+        out["snippet"] = NGINX
+    elif asset in ("TLS 1.0", "TLS 1.1", "X25519", "ECDH", "DH", "RSA") and where:
         out["snippet"] = NGINX
         out["advice"] = ("This server negotiates classical key exchange. Enable X25519MLKEM768 (OpenSSL 3.5+, Go 1.24+, "
                          "Java 24+ with TLS 1.3); the nginx block below is one way.")

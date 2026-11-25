@@ -1,0 +1,21 @@
+name: quantumtrace
+on:
+  push:
+    paths: ["quantumtrace/**", ".github/workflows/quantumtrace.yml"]
+  pull_request:
+    paths: ["quantumtrace/**"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Answer keys, plan, AWS collector (probe and build checks skip without OpenSSL 3.5 / Go / JDK)
+        run: python quantumtrace/tests/check.py
+      - name: The action on the challenge data (report only)
+        uses: ./quantumtrace
+        with:
+          path: quantumtrace/data/samples
+          fail-on: none

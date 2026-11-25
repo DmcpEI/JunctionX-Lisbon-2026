@@ -14,6 +14,7 @@ Waves:
 """
 import csv
 import io
+import re
 from collections import defaultdict
 from datetime import date
 
@@ -32,6 +33,24 @@ def harvest_risk(f):
     return f["asset"] in KEY_EXCHANGE or (f["asset"] == "RSA" and (
         f["file"].endswith((".pcap", ".pcapng")) or "listener" in (f.get("where") or "")
         or "ENCRYPT_DECRYPT" in (f.get("evidence") or "") or f["file"] == "probe"))
+
+
+def label(f):
+    """A readable name for where a finding is: an AWS resource's own name, a server's host name, or the file."""
+    where, ev = f.get("where") or "", f.get("evidence") or ""
+    if m := re.search(r":listener/(?:app|net)/([^/]+)/", where):
+        port = re.match(r"(\w+ :\d+)", ev)
+        return f"{m.group(1)}" + (f" · {port.group(1)}" if port else "")
+    if ":kms:" in where:
+        m = re.match(r"KMS (\S+?):", ev)
+        return f"KMS {m.group(1)}" if m and m.group(1) != "None" else f"KMS key {where.rsplit('/', 1)[-1][:8]}"
+    if ":acm:" in where:
+        m = re.match(r"ACM (\S+?):", ev)
+        return f"certificate {m.group(1)}" if m else f"certificate {where.rsplit('/', 1)[-1][:8]}"
+    if where:
+        m = re.search(r" to (\S+)", ev)
+        return f"{m.group(1)} ({where})" if m else where
+    return f["file"]
 
 
 def kind(f):
@@ -82,17 +101,18 @@ def plan(findings, crqc_year=2035, secret_years=10, sources=None):
         z = max(crqc_year - today, 0)
         long_lived = x >= 15
         wave = "now" if broken else "by 2030" if harvest or long_lived else "by 2035"
-        actions, seen = [], set()
+        actions, seen = [], {}
         for f in sorted(fs, key=lambda f: (not f["broken"], f["tier"] != "critical")):
             s = suggest(f, sources.get(file))
             key = (s["advice"], s["snippet"], s["diff"])
-            if key in seen:
+            covered = {"asset": f["asset"], "param": f.get("param"), "tier": f["tier"], "broken": f["broken"]}
+            if key in seen:  # one change fixes several findings here (a policy switch, a config block)
+                seen[key]["covers"].append(covered)
                 continue
-            seen.add(key)
-            actions.append({"asset": f["asset"], "param": f.get("param"), "tier": f["tier"], "broken": f["broken"],
-                            "line": (f.get("lines") or [None])[0], **s})
+            seen[key] = {**covered, "line": (f.get("lines") or [None])[0], "covers": [covered], **s}
+            actions.append(seen[key])
         items.append({
-            "file": file, "where": where, "kind": what, "effort": effort, "wave": wave, "harvest": harvest,
+            "file": file, "where": where, "label": label(fs[0]), "kind": what, "effort": effort, "wave": wave, "harvest": harvest,
             "broken": len(broken), "critical": len(critical), "findings": len(fs),
             "mosca": {"x": x, "y": y, "z": z, "at_risk": x + y > z},
             "why": "; ".join(filter(None, [
@@ -126,7 +146,11 @@ def group_endpoints(items):
             out.append(groups[profile])
     for i in out:
         if len(i.get("endpoints", [])) > 1:
-            i["where"] = f"{len(i['endpoints'])} servers with the same set-up"
+            assets = {a["asset"] for a in i["actions"]}
+            what = "servers without TLS" if assets == {"plaintext"} else \
+                "SSH servers" if any(e.endswith(":22") for e in i["endpoints"]) else "TLS servers"
+            same = "" if what == "servers without TLS" else " with the same set-up"
+            i["where"] = i["label"] = f"{len(i['endpoints'])} {what}{same}"
             i["findings"] *= len(i["endpoints"])
     return out
 
@@ -134,12 +158,12 @@ def group_endpoints(items):
 def to_csv(items):
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["rank", "wave", "effort", "kind", "file", "where", "harvest-now-decrypt-later", "broken today",
+    w.writerow(["rank", "wave", "effort", "kind", "what", "file", "where", "harvest-now-decrypt-later", "broken today",
                 "critical", "why", "first action"])
     for i in items:
         first = i["actions"][0] if i["actions"] else {}
         where = " ".join(i["endpoints"]) if len(i.get("endpoints", [])) > 1 else i["where"]
-        w.writerow([i["rank"], i["wave"], i["effort"], i["kind"], i["file"], where, "yes" if i["harvest"] else "",
+        w.writerow([i["rank"], i["wave"], i["effort"], i["kind"], i["label"], i["file"], where, "yes" if i["harvest"] else "",
                     i["broken"], i["critical"], i["why"], first.get("advice", "")])
     return "﻿" + out.getvalue()
 

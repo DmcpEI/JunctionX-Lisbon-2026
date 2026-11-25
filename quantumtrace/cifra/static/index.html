@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cifra</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7-3.5 7-9.5V5.5L12 3 5 5.5v6C5 17.5 12 21 12 21z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M8.6 15.4a5 5 0 0 1 6.2-.6"/><path d="M5.2 12a10 10 0 0 1 4-2.4"/><path d="M14.7 9.4A10 10 0 0 1 18.8 12"/><path d="M2 8.6a15 15 0 0 1 4.2-2.7"/><path d="M11 5.1A15 15 0 0 1 22 8.6"/><path d="M12 19h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M15 2H9a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7z"/><path d="M15 2v5h5"/><path d="M4 7v13a2 2 0 0 0 2 2h9"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.1 4.9A10 10 0 1 0 22 12"/><path d="M16.2 7.8A6 6 0 1 0 18 12"/><path d="m12 12 7-7"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M9 7V4h6v3"/></symbol>
+    <symbol id="i-diff" viewBox="0 0 24 24"><path d="M6 3v12M18 9v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 6h4a2 2 0 0 1 2 2v1M15 18h-4a2 2 0 0 1-2-2v-1"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M6 9v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9M12 13v2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18z"/></symbol>
+    <symbol id="i-cert" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><circle cx="12" cy="17" r="3"/><path d="M10.5 19.5 10 22l2-1 2 1-.5-2.5M7 8h10M7 11h6"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><img src="icon.svg" alt=""></span>
+    <span class="name">Cifra</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" data-tab="scan"><svg class="i"><use href="#i-scan"/></svg>Scan</button>
+    <button role="tab" aria-selected="false" data-tab="overview" data-needs-scan><svg class="i"><use href="#i-gauge"/></svg>Overview</button>
+    <button role="tab" aria-selected="false" data-tab="findings" data-needs-scan><svg class="i"><use href="#i-list"/></svg>Findings</button>
+    <button role="tab" aria-selected="false" data-tab="plan" data-needs-scan><svg class="i"><use href="#i-route"/></svg>Plan</button>
+    <button role="tab" aria-selected="false" data-tab="probe"><svg class="i"><use href="#i-radar"/></svg>Live check</button>
+    <button role="tab" aria-selected="false" data-tab="history"><svg class="i"><use href="#i-clock"/></svg>History</button>
+  </nav>
+  <div class="tools">
+    <button id="trust" class="badge" aria-haspopup="dialog" aria-expanded="false">
+      <svg class="i"><use href="#i-lock"/></svg><span>Local · nothing leaves this computer</span><i class="dot"></i>
+    </button>
+    <button id="settings" class="icon-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#i-sliders"/></svg></button>
+    <div id="trust-pop" class="pop" role="dialog" aria-label="Privacy" hidden>
+      <h4><svg class="i"><use href="#i-shield"/></svg>What happens to your files</h4>
+      <p>Cifra reads them on this computer and keeps only the findings (and the code lines it flags) in its own folder. Nothing is uploaded anywhere.</p>
+      <dl>
+        <dt>Server</dt><dd>127.0.0.1 only</dd>
+        <dt>Scans kept in</dt><dd id="pop-home">—</dd>
+        <dt>Internet</dt><dd>only when you clone a GitHub repo or check live servers</dd>
+        <dt>Explanations</dt><dd id="pop-model">—</dd>
+      </dl>
+    </div>
+    <div id="settings-pop" class="pop" role="dialog" aria-label="Settings" hidden>
+      <h4>Planning assumptions</h4>
+      <label class="field">A quantum computer that breaks RSA and ECC exists by
+        <select id="crqc"></select></label>
+      <label class="field">Data must stay secret for
+        <select id="secret"></select></label>
+      <p class="caption">Mosca's rule: if the secret's lifetime plus the migration time goes past that year, the data is already at risk, because it can be recorded today.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Scan ============ -->
+  <section id="scan" class="panel" role="tabpanel">
+    <div id="empty" class="empty">
+      <div id="drop" class="dropcard">
+        <span class="hero-icon"><svg class="i"><use href="#i-scan"/></svg></span>
+        <h1>Drop a folder, files or a .zip</h1>
+        <p class="sub">Source code, network captures, server configs, certificates, AWS exports, builds and dependency files.<br>Everything is read on this computer.</p>
+        <div class="row center">
+          <button id="pick-folder" class="btn primary"><svg class="i"><use href="#i-folder"/></svg>Choose folder</button>
+          <button id="pick-files" class="btn"><svg class="i"><use href="#i-files"/></svg>Choose files</button>
+        </div>
+        <button id="sample" class="link">Try the JunctionX challenge data</button>
+        <input id="folder-input" type="file" webkitdirectory multiple hidden>
+        <input id="files-input" type="file" multiple hidden>
+      </div>
+      <form id="gh-form" class="ghrow">
+        <svg class="i"><use href="#i-github"/></svg>
+        <input id="gh" type="url" placeholder="https://github.com/owner/repository" aria-label="Public GitHub repository">
+        <button class="btn" type="submit">Scan repository</button>
+      </form>
+      <ul class="facts">
+        <li><svg class="i"><use href="#i-wifi-off"/></svg><span><b>Runs offline</b>No account, no upload, no cloud model.</span></li>
+        <li><svg class="i"><use href="#i-check"/></svg><span><b>Measured</b>Found every primitive in the challenge data and our test set, with no false alarms.</span></li>
+        <li><svg class="i"><use href="#i-route"/></svg><span><b>A plan, not a list</b>What to fix first, how, and by when (NIST, EU deadlines).</span></li>
+      </ul>
+      <div class="inputs" aria-label="What Cifra reads">
+        <span class="chip"><svg class="i"><use href="#i-code"/></svg>Python · Java · Go</span>
+        <span class="chip"><svg class="i"><use href="#i-network"/></svg>pcap · pcapng</span>
+        <span class="chip"><svg class="i"><use href="#i-cog"/></svg>sshd · nginx · Apache</span>
+        <span class="chip"><svg class="i"><use href="#i-cert"/></svg>PEM · DER · SSH keys</span>
+        <span class="chip"><svg class="i"><use href="#i-cloud"/></svg>AWS KMS · ACM · ELB</span>
+        <span class="chip"><svg class="i"><use href="#i-box"/></svg>JAR · Go binaries · manifests</span>
+      </div>
+    </div>
+
+    <div id="busy" class="busy" hidden>
+      <div class="filecard">
+        <span class="file-icon"><svg class="i"><use href="#i-folder"/></svg></span>
+        <div><b id="busy-name"></b><span class="caption" id="busy-meta"></span></div>
+      </div>
+      <ol id="stages" class="stages"></ol>
+      <div class="meter"><i id="meter"></i></div>
+      <p class="caption mono" id="busy-file"></p>
+    </div>
+  </section>
+
+  <!-- ============ Overview ============ -->
+  <section id="overview" class="panel" role="tabpanel" hidden>
+    <div class="wrap">
+      <div class="scan-head">
+        <div>
+          <p class="eyebrow" id="ov-source"></p>
+          <h2 id="ov-name"></h2>
+          <p class="caption" id="ov-date"></p>
+        </div>
+        <div class="row">
+          <div class="menu">
+            <button id="export-btn" class="btn" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-download"/></svg>Export</button>
+            <div id="export-menu" class="pop menu-pop" role="menu" hidden>
+              <button role="menuitem" data-export="html"><b>Report</b><span>one HTML page to share or print</span></button>
+              <button role="menuitem" data-export="cbom"><b>CBOM</b><span>CycloneDX 1.6, NIST mapping</span></button>
+              <button role="menuitem" data-export="sarif"><b>SARIF</b><span>GitHub code scanning, CI</span></button>
+              <button role="menuitem" data-export="csv"><b>Migration plan</b><span>CSV for a spreadsheet or Jira</span></button>
+              <button role="menuitem" data-export="json"><b>Findings</b><span>JSON</span></button>
+            </div>
+          </div>
+          <button id="print" class="btn primary"><svg class="i"><use href="#i-print"/></svg>Summary for sign-off</button>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card score-card"><div id="ring" class="ring"></div><div><b class="big" id="ov-score"></b><span class="caption" id="ov-grade"></span></div></div>
+        <div class="card"><b class="big t-critical" id="ov-critical"></b><span class="caption">critical · Shor breaks it</span></div>
+        <div class="card"><b class="big t-medium" id="ov-medium"></b><span class="caption">medium · Grover weakens it</span></div>
+        <div class="card"><b class="big t-safe" id="ov-safe"></b><span class="caption">quantum-safe</span></div>
+        <div class="card"><b class="big" id="ov-broken"></b><span class="caption">already broken today</span></div>
+        <div class="card"><b class="big" id="ov-harvest"></b><span class="caption">record-now, decrypt-later</span></div>
+      </div>
+      <div class="two-col">
+        <div class="block">
+          <div class="row between"><h3>Fix first</h3><button class="link" data-go="plan">Full plan<svg class="i"><use href="#i-right"/></svg></button></div>
+          <ol id="ov-first" class="first"></ol>
+        </div>
+        <div class="stack-col">
+          <div class="block">
+            <h3>Where the cryptography is</h3>
+            <ul id="ov-kinds" class="bars"></ul>
+          </div>
+          <div class="block" id="ov-trend-block" hidden>
+            <h3>Since the last scan of this target</h3>
+            <div id="ov-trend"></div>
+          </div>
+          <div class="block" id="ov-libs-block" hidden>
+            <h3>Libraries and platforms</h3>
+            <ul id="ov-libs" class="libs"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Findings ============ -->
+  <section id="findings" class="panel flush" role="tabpanel" hidden>
+    <div class="split">
+      <div class="list-pane">
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Tier">
+            <button data-tier="all" aria-pressed="true">All</button>
+            <button data-tier="critical">Critical</button>
+            <button data-tier="medium">Medium</button>
+            <button data-tier="safe">Safe</button>
+            <button data-tier="broken">Broken today</button>
+            <button data-tier="offered">Offered only</button>
+          </div>
+          <select id="kind-filter" aria-label="Source"></select>
+          <input id="search" type="search" placeholder="Search algorithm, file, host…" aria-label="Search">
+        </div>
+        <div class="table-scroll">
+          <table class="grid">
+            <thead><tr><th>Tier</th><th>Algorithm</th><th>Where</th><th class="hide-sm">Evidence</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="caption pad" id="row-count"></p>
+      </div>
+      <aside id="detail" class="side" hidden>
+        <div class="side-body" id="detail-body"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ Plan ============ -->
+  <section id="plan" class="panel" role="tabpanel" hidden>
+    <div class="wrap">
+      <div class="scan-head">
+        <div>
+          <p class="eyebrow">Migration plan</p>
+          <h2 id="plan-title"></h2>
+          <p class="caption" id="plan-assume"></p>
+        </div>
+        <div class="row">
+          <button id="plan-settings" class="btn"><svg class="i"><use href="#i-sliders"/></svg>Assumptions</button>
+          <button id="plan-csv" class="btn primary"><svg class="i"><use href="#i-download"/></svg>Export CSV</button>
+        </div>
+      </div>
+      <div id="waves" class="waves"></div>
+    </div>
+  </section>
+
+  <!-- ============ Live check ============ -->
+  <section id="probe" class="panel" role="tabpanel" hidden>
+    <div class="wrap narrow">
+      <p class="eyebrow">Live check</p>
+      <h2>Are your servers post-quantum ready?</h2>
+      <p class="sub">Cifra connects like a current browser or SSH client and asks: does the server use the hybrid ML-KEM key exchange, and does it still accept TLS 1.0, RSA key exchange or 3DES? Nothing is sent after the server's first reply.</p>
+      <form id="probe-form" class="probe-card">
+        <label class="field" for="targets">Servers, one per line (host, host:port; port 22 means SSH)</label>
+        <textarea id="targets" rows="5" placeholder="example.com&#10;mail.example.com:993&#10;git.example.com:22"></textarea>
+        <div class="row between">
+          <div class="row"><span class="caption">Try:</span>
+            <button type="button" class="chip link-chip" data-target="cloudflare.com">cloudflare.com</button>
+            <button type="button" class="chip link-chip" data-target="google.com">google.com</button>
+            <button type="button" class="chip link-chip" data-target="github.com:22">github.com:22</button>
+          </div>
+          <button class="btn primary" type="submit"><svg class="i"><use href="#i-radar"/></svg>Check servers</button>
+        </div>
+      </form>
+      <div id="probe-busy" class="busy inline" hidden>
+        <ol id="probe-stages" class="stages"></ol>
+        <div class="meter"><i id="probe-meter"></i></div>
+      </div>
+      <div id="probe-results"></div>
+    </div>
+  </section>
+
+  <!-- ============ History ============ -->
+  <section id="history" class="panel" role="tabpanel" hidden>
+    <div class="wrap">
+      <div class="scan-head">
+        <div><p class="eyebrow">History</p><h2>Every scan on this computer</h2></div>
+        <button id="compare" class="btn" disabled><svg class="i"><use href="#i-diff"/></svg>Compare selected</button>
+      </div>
+      <div id="trend" class="block trend" hidden></div>
+      <div id="hist-empty" class="empty-note" hidden>No scans yet. Start one from <button class="link" data-go="scan">Scan</button>.</div>
+      <table class="grid boxed" id="hist-table" hidden>
+        <thead><tr><th></th><th>Target</th><th>Source</th><th>When</th><th class="num">Score</th><th class="num">Critical</th><th class="num">Broken</th><th></th></tr></thead>
+        <tbody id="hist-rows"></tbody>
+      </table>
+      <div id="diff" class="block" hidden></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

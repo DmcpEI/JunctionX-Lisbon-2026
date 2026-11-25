@@ -3,7 +3,7 @@ import html as h
 import json
 from collections import Counter
 
-from plan import harvest_risk
+from plan import harvest_risk, plan
 from rules import name
 
 def html(findings, target, value, grade):
@@ -11,13 +11,6 @@ def html(findings, target, value, grade):
     tiers = Counter(f["tier"] for f in used)
     broken = sum(f["broken"] for f in used)
     hndl = [f for f in used if harvest_risk(f)]
-    places = {(f["file"], f.get("where") or "") for f in hndl}
-    weight = Counter()
-    for f in used:  # rank places by how much is wrong there: broken today counts double
-        p = (f["file"], f.get("where") or "")
-        if p in places:
-            weight[p] += (f["tier"] == "critical") + 2 * f["broken"]
-    first = sorted(places, key=lambda p: (-weight[p], p))[:12]
     rows = [{"tier": f["tier"], "broken": f["broken"], "offered": bool(f.get("offered")), "hndl": harvest_risk(f),
              "name": name(f["asset"], f.get("param")), "file": f["file"], "where": f.get("where") or
              (f"line {', '.join(map(str, f['lines'][:4]))}" if f.get("lines") else ""),
@@ -25,7 +18,17 @@ def html(findings, target, value, grade):
     order = {"critical": 0, "medium": 1, "none": 2, "unknown": 3, "safe": 4, "info": 5}
     rows.sort(key=lambda r: (r["offered"], order[r["tier"]], not r["broken"], r["file"], r["where"]))
     data = json.dumps(rows).replace("</", "<\\/")
-    fix_first = "".join(f"<li><code>{h.escape(f)}</code> {h.escape(w)}</li>" for f, w in first)
+    items = plan(findings)
+    first = [i for i in items if i["harvest"]][:10]
+
+    waves = Counter(i["wave"] for i in items)
+    plan_rows = "".join(
+        f"<tr><td>{i['rank']}</td><td><span class=\"tag {'critical' if i['wave'] == 'now' else 'medium' if i['wave'] == 'by 2030' else 'none'}\">{h.escape(i['wave'])}</span></td>"
+        f"<td><b>{h.escape(i['label'])}</b>{'' if i['label'] == i['file'] else '<br><code>' + h.escape(i['file']) + '</code>'}</td>"
+        f"<td>{h.escape(i['why'].split('; secret for')[0])}</td><td>{i['effort']}</td>"
+        f"<td>{h.escape((i['actions'][0]['advice'] if i['actions'] else '').split('. ')[0].rstrip('.'))}.</td></tr>" for i in items[:15])
+    fix_first = "".join(f"<li><b>{h.escape(i['label'])}</b> <span class=\"label\">{h.escape(i['kind'])}"
+                        f"{'' if i['label'] == i['file'] else ' · ' + h.escape(i['file'])}</span></li>" for i in first)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum Risk Report</title>
@@ -52,13 +55,21 @@ input {{ font:inherit; flex:1; min-width:180px; padding:5px 10px; border:1px sol
   background:var(--bg); color:var(--ink) }}
 .wrap {{ overflow-x:auto }} table {{ border-collapse:collapse; width:100%; font-size:14px }}
 th,td {{ text-align:left; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top }}
+.plan td:nth-child(3) {{ width:30% }} .plan td:nth-child(4) {{ width:24% }} .plan td:nth-child(6) {{ width:30% }}
 th {{ color:var(--mute); font-weight:500; border-top:0 }}
 .tag {{ display:inline-block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.03em }}
 .flag {{ font-size:12px; background:var(--chip); border-radius:4px; padding:0 5px; margin-left:4px; white-space:nowrap }}
 td.loc {{ overflow-wrap:anywhere; max-width:340px }} td.ev {{ color:var(--mute); max-width:300px; overflow-wrap:anywhere }}
 code {{ font:13px ui-monospace,SFMono-Regular,Menlo,monospace }}
+.head {{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap }}
+@media print {{
+  :root {{ --bg:#fff; --card:#fff; --ink:#000; --mute:#555; --line:#ccc; --chip:#eee }}
+  .noprint {{ display:none !important }}
+  main {{ padding:0 }} section, .card {{ break-inside:avoid; border-color:#ccc }}
+  body {{ font-size:12px }}
+}}
 </style></head><body><main>
-<h1>Quantum risk report</h1>
+<div class="head"><h1>Quantum risk report</h1><button class="noprint" onclick="print()">Print or save as PDF</button></div>
 <p class="sub">{h.escape(str(target))} · {len(used)} cryptographic findings</p>
 <div class="cards">
 <div class="card"><div class="big">{value}<span class="label">/100</span></div><div class="label">risk score · grade {grade}</div></div>
@@ -70,10 +81,16 @@ code {{ font:13px ui-monospace,SFMono-Regular,Menlo,monospace }}
 </div>
 <section><h2>Fix first: traffic and data that can be recorded today and decrypted later</h2>
 {f"<ul>{fix_first}</ul>" if fix_first else "<p>Nothing exposed to harvest-now, decrypt-later.</p>"}
-{f'<p class="label">and {len({(f["file"], f.get("where")) for f in hndl}) - len(first)} more places.</p>' if len({(f["file"], f.get("where")) for f in hndl}) > len(first) else ""}
+{f'<p class="label">and {sum(i["harvest"] for i in items) - len(first)} more in the plan below.</p>' if sum(i["harvest"] for i in items) > len(first) else ""}
 <p class="label">Replace key exchange with ML-KEM-768 (FIPS 203), or the hybrid X25519MLKEM768 while clients catch up;
 signatures with ML-DSA (FIPS 204) or SLH-DSA (FIPS 205); AES-128 with AES-256.</p></section>
-<section><h2>All findings</h2>
+<section><h2>Migration plan</h2>
+<p class="label">{len(items)} items: {waves['now']} now (broken today), {waves['by 2030']} by 2030 (record-now-decrypt-later
+and long-lived signatures), {waves['by 2035']} by 2035. Effort: S a setting or policy, M code, certificates or servers, L keys and the data they protect.</p>
+<div class="wrap"><table class="plan"><thead><tr><th>#</th><th>When</th><th>What</th><th>Why</th><th>Effort</th><th>First step</th></tr></thead>
+<tbody>{plan_rows}</tbody></table></div>
+{f'<p class="label">The first 15 of {len(items)}; the CSV export has all of them.</p>' if len(items) > 15 else ""}</section>
+<section class="noprint"><h2>All findings</h2>
 <div class="bar" role="group" aria-label="Filter by tier">
 <button data-t="all" aria-pressed="true">All</button><button data-t="critical">Critical</button>
 <button data-t="medium">Medium</button><button data-t="safe">Safe</button><button data-t="broken">Broken today</button>

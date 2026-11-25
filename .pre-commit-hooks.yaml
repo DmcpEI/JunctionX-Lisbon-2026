@@ -1,0 +1,6 @@
+- id: cifra
+  name: Cifra (quantum-vulnerable cryptography)
+  description: Blocks commits that add Shor-breakable or already-broken cryptography.
+  entry: quantumtrace/hooks/precommit.py
+  language: script
+  types: [file]

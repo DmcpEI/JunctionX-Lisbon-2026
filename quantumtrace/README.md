@@ -1,19 +1,69 @@
-# QuantumTrace rematch
+# QuantumTrace rematch: Cifra
 
-Finds the cryptography a quantum computer will break, in source code (Python, Java, Go), network captures, server
-configs (sshd, nginx, Apache), certificates and keys, and AWS exports (KMS, ACM, load balancers). It rates every
-primitive, says what replaces it (NIST FIPS 203/204/205) and writes a CycloneDX 1.6 CBOM and a one-page HTML report.
+**Cifra** finds the cryptography a quantum computer will break and plans the migration. It reads source code
+(Python, Java, Go), network captures, server configs (sshd, nginx, Apache), certificates and keys, AWS exports (KMS,
+ACM, load balancers), dependency files and builds (JARs, Go binaries), and checks live servers. It rates every
+primitive, says what replaces it (NIST FIPS 203/204/205), orders the work by Mosca's rule, gives the fix (config
+block, AWS command or code diff) and exports a CycloneDX 1.6 CBOM, SARIF, CSV and a sign-off report.
 
-It uses only the Python standard library: no install, no Docker, 1,656 lines, 0.04 s on the challenge data.
+Everything runs on this computer, with the Python standard library only (pywebview for the Mac window).
+
+| | |
+| --- | --- |
+| ![Overview](cifra/screenshots/overview.png) | ![Plan](cifra/screenshots/plan.png) |
+| ![Findings](cifra/screenshots/findings.png) | ![Live check](cifra/screenshots/live-check.png) |
+
+## Use it
 
 ```sh
-python scan.py data/samples                        # table in the terminal
-python scan.py data/samples --html report.html     # one-file report: score, what to fix first, every finding
-python scan.py data/samples --cbom cbom.json       # CycloneDX 1.6 CBOM (validates against the official schema)
-python scan.py data/samples --json findings.json
-python scan.py ./my-repo --fail-on critical        # exit code 1 for CI
-python evaluate.py heldout -v                      # score against the answer key
+python cifra/server.py                 # the app in a browser: http://127.0.0.1:8766
+python cifra/app.py                    # the same in a native window (pip install pywebview)
+cifra/build_mac.sh                     # Cifra.app, 28 MB
 ```
+
+Drop a folder, files or a zip, paste a public GitHub link, or try the challenge data. Then:
+
+- **Overview**: score and grade, counts per tier, what to fix first, where the cryptography is, libraries that
+  block post-quantum (e.g. `cryptography 46` needs 47+), and what changed since the last scan of the same target.
+- **Findings**: filter by tier or source, search, and open one for the evidence, the standard that replaces it and
+  the fix (`J`/`K` to move, `Esc` to close). If Ollama has a model, "Explain" asks it locally.
+- **Plan**: three waves:
+  - **now**: broken today (MD5, SHA-1, RSA-1024, TLS 1.0, ECB, plain HTTP);
+  - **by 2030**: anything that can be recorded today and decrypted later, plus long-lived signatures (EU roadmap
+    for high-risk systems; NIST IR 8547 deprecates RSA/ECC-112 after 2030);
+  - **by 2035**: everything else Shor- or Grover-weak.
+
+  Each item has an effort (S/M/L), the Mosca check (secret lifetime + migration time vs the year you expect a
+  quantum computer, both adjustable) and the fixes. Servers with an identical set-up are one item.
+- **Live check**: hosts or host:port, TLS or SSH. Cifra builds its own ClientHello, so it can ask whether a server
+  supports hybrid ML-KEM even where the local OpenSSL cannot. It offers only the post-quantum groups with no key
+  share; a server that supports one answers with a HelloRetryRequest naming it. It also asks whether the server
+  still accepts TLS 1.0/1.1, RSA key exchange or 3DES/RC4. (google.com and cloudflare.com still accept TLS 1.0;
+  google.com accepts 3DES.)
+- **History**: every scan, score over time, and a comparison of any two (new and fixed findings).
+- **Exports**: report (prints to a PDF for sign-off), CBOM, SARIF, plan CSV, JSON.
+
+The same engine on the command line and in CI:
+
+```sh
+python scan.py ./repo                                   # table
+python scan.py ./repo --html report.html --cbom cbom.cdx.json --sarif cifra.sarif
+python scan.py ./repo --update-baseline .cifra-baseline.json    # accept what is there today...
+python scan.py ./repo --baseline .cifra-baseline.json --fail-on critical   # ...fail only on new findings
+python plan.py ./repo                                   # the plan in the terminal
+python probe.py example.com git.example.com:22 --json probe.json
+python collect_aws.py --region eu-west-1 --out aws-export && python scan.py aws-export
+python evaluate.py heldout -v                           # score against the answer key
+python tests/check.py                                   # every check
+```
+
+- **GitHub Action**: `uses: DmcpEI/JunctionXLisbon2026-Rematch/quantumtrace@main` with `fail-on`, `baseline` and
+  `upload-sarif` (findings appear as code-scanning alerts).
+- **pre-commit**: hook `cifra` from this repository (`.pre-commit-hooks.yaml`); it blocks commits that add critical
+  or already-broken cryptography.
+- **AWS**: `collect_aws.py` only makes read-only list/describe calls (the SecurityAudit policy covers them), so
+  it changes nothing and costs nothing on a normal account. It is tested without AWS: `tests/fake_aws.py` replays
+  the organisers' exports through the same calls.
 
 The brief is `data/brief.pdf`; the organisers' data is in `data/samples/`.
 
@@ -59,9 +109,10 @@ evaluator was fixed so that a SHA-1 finding cannot claim an HMAC-SHA1 entry.
 
 | | Ours | Winner |
 | --- | --- | --- |
-| Engine | 1,656 lines of Python, standard library only | 9,465 lines of Python, 173 MB of dependencies |
+| Engine | 2,615 lines of Python, standard library only (the app adds 1,633 lines of Python, HTML, CSS and JS) | 9,465 lines of Python, 173 MB of dependencies |
 | Time on the samples | 0.04 s | 0.8 s |
-| Interfaces | CLI, HTML report, CBOM | CLI, web app, API, browser and VS Code extensions, PDF, AI fixes |
+| App | local web app and 28 MB Mac app; nothing leaves the computer | web app on Vercel, API, accounts (Firebase) |
+| Beyond the scan | migration plan with fixes, live TLS/SSH check (ML-KEM), history and diffs, SARIF, baselines, GitHub Action, pre-commit, AWS collector, local-model explanations | browser and VS Code extensions, PDF, AI fixes (Gemini), runtime tracer |
 
 ## How it decides
 
@@ -94,16 +145,22 @@ What each input gives:
 ## Files
 
 ```
-scan.py          CLI: walks the folder, merges and classifies findings, score and grade
+scan.py          CLI: walks the folder, merges and classifies findings, score, SARIF/CBOM/HTML, baselines
 rules.py         tiers, replacements, cipher suite / TLS group / SSH algorithm tables
 code_scan.py     Python, Java, Go
 net_scan.py      pcap/pcapng -> TCP -> TLS and SSH handshakes
 file_scan.py     certificates, keys, sshd/nginx/Apache configs
-cloud_scan.py    AWS KMS, ACM, load balancers
-cbom.py          CycloneDX 1.6
-report.py        HTML report
-evaluate.py      scores any findings against the answer keys
-winner_adapter.py  maps the winner's JSON for evaluate.py
-data/samples     organisers' data      data/heldout  our test set (make_capture.py rebuilds its pcap)
-data/key         answer keys and tier table
+cloud_scan.py    AWS KMS, ACM, load balancers (aws_elb_policies.json: AWS's policy table)
+deps_scan.py     dependency files, JARs and class files, Go binaries
+plan.py          migration plan (Mosca, waves, effort, grouping)      fixes.py   config blocks, AWS commands, code diffs
+probe.py         live TLS/SSH check                                   collect_aws.py   read-only AWS collection
+cbom.py, sarif.py, report.py   exports
+evaluate.py, winner_adapter.py  scoring against the answer keys
+cifra/           the app: server.py, app.py (Mac window), static/, build_mac.sh, tests/smoke.mjs
+action.yml, hooks/precommit.py  CI
+tests/           check.py (everything), fake_aws.py
+data/samples     organisers' data      data/heldout  our test set      data/key  answer keys and tier table
 ```
+
+Limits: Go binaries show what is linked in, which can include what a used package pulls in (crypto/rsa brings
+crypto/sha3); key sizes are not recoverable from Java bytecode; TLS 1.3 certificates are encrypted in captures.

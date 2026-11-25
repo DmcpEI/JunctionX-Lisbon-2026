@@ -85,4 +85,41 @@ if Path(openssl).exists():
         used = {f["asset"] for f in merge(found) if not f.get("offered")}
         assert "X25519MLKEM768" in used and "TLS 1.0" not in used, (summary, used)
     print("probe: a local OpenSSL server with ML-KEM is seen as post-quantum, TLS 1.0 refused")
+with tempfile.TemporaryDirectory() as home:
+    os.environ["CIFRA_HOME"] = home
+    sys.path.insert(0, str(HERE / "cifra"))
+    import importlib
+    import threading
+    import urllib.request
+    server = importlib.import_module("server")
+    httpd = server.serve(0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+    def call(path, body=None, headers=None):
+        req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"X-Cifra": "1", **(headers or {})})
+        with urllib.request.urlopen(req) as r:
+            return json.loads(r.read()) if "json" in r.headers.get("Content-Type", "") else r.read()
+
+    job = call("/api/scan", {"sample": True})["job"]
+    for _ in range(100):
+        j = call(f"/api/jobs/{job}")
+        if j["state"] != "running":
+            break
+        time.sleep(0.1)
+    assert j["state"] == "done", j
+    record = call(f"/api/scans/{j['scan']}")
+    assert record["summary"]["critical"] > 100 and "sources" not in record
+    assert call(f"/api/scans/{j['scan']}/plan")[0]["wave"] == "now"
+    for fmt in ("cbom", "sarif", "html", "csv", "json"):
+        with urllib.request.urlopen(f"{base}/api/scans/{j['scan']}/export/{fmt}") as r:
+            assert len(r.read()) > 1000 and "attachment" in r.headers["Content-Disposition"], fmt
+    try:
+        urllib.request.urlopen(urllib.request.Request(base + "/api/scan", data=b'{"sample": true}'))
+        raise AssertionError("a POST without X-Cifra must be refused")
+    except urllib.error.HTTPError as e:
+        assert e.code == 403
+    httpd.shutdown()
+print("app server: scan, plan, every export; requests from other sites refused")
 print("all checks passed")
