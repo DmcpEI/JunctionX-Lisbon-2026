@@ -10,6 +10,8 @@ Everything runs on this computer, with the Python standard library only (pywebvi
 exception is optional and explicit: **Fix with Claude** sends a single file to Claude, through the user's own Claude
 Code login, and gets back a patch.
 
+[![Cifra demo video (78 s): paramiko scanned live, Claude adds a hybrid ML-KEM key exchange, public servers checked](../media/cifra-poster.jpg)](../media/cifra.mp4)
+
 | | |
 | --- | --- |
 | ![Overview](cifra/screenshots/overview.png) | ![Plan](cifra/screenshots/plan.png) |

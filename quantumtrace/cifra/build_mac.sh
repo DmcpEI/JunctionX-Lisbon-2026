@@ -8,7 +8,7 @@ Q="$PWD/.."
   --osx-bundle-identifier pt.cifra.app \
   --paths "$Q" --paths "$PWD" \
   --hidden-import server --hidden-import scan --hidden-import plan --hidden-import probe --hidden-import cbom \
-  --hidden-import sarif --hidden-import report --hidden-import fixes \
+  --hidden-import sarif --hidden-import report --hidden-import fixes --hidden-import claude_fix \
   --add-data "$PWD/static:static" --add-data "$Q/aws_elb_policies.json:." --add-data "$Q/data/samples:data/samples" \
   --distpath dist --workpath build --specpath build \
   app.py

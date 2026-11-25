@@ -14,3 +14,4 @@ winners.
 
 Recorded from the running apps by `media/recorder.mjs` (headless Chrome, a scripted cursor and captions, ffmpeg):
 - [Marco](media/marco.mp4) — where was this photo taken? Claude investigates live (70 s)
+- [Cifra](media/cifra.mp4) — quantum-vulnerable cryptography: a live scan, a Claude fix, a live server check (78 s)
