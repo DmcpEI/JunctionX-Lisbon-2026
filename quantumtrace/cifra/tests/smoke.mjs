@@ -39,7 +39,7 @@ await shot("1-scan");
 check("scan screen shows the drop card", await js(`!document.getElementById("empty").hidden`));
 await js(`document.getElementById("sample").click()`);
 check("sample scan opens the overview", await until(`!document.getElementById("overview").hidden && document.getElementById("ov-critical").textContent !== ""`));
-check("overview counts match the summary", await js(`+document.getElementById("ov-critical").textContent > 100 && document.querySelectorAll("#ov-first li").length === 5`));
+check("overview counts match the summary", await until(`+document.getElementById("ov-critical").textContent > 100 && document.querySelectorAll("#ov-first li").length === 5`));
 await shot("2-overview");
 await js(`document.querySelector('[data-tab="findings"]').click()`); await sleep(300);
 await js(`document.querySelector('.seg [data-tier="critical"]').click()`); await sleep(300);
@@ -54,6 +54,7 @@ await js(`document.querySelector('[data-tab="plan"]').click()`); await sleep(300
 check("plan has the three waves", await js(`document.querySelectorAll(".wave-head").length === 3`));
 await js(`document.querySelector("#waves .item summary").click()`); await sleep(300);
 check("first plan item opens with an action", await js(`document.querySelector("#waves .item[open] .action") !== null`));
+check("code items offer Fix with Claude", await js(`document.querySelectorAll("#waves [data-fix]").length >= 3`));
 await shot("4-plan");
 await js(`document.getElementById("crqc").value = "2030"; document.getElementById("crqc").dispatchEvent(new Event("change"))`);
 check("changing the assumption re-plans", await until(`document.getElementById("plan-assume").textContent.includes("2030")`));

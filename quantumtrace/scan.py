@@ -13,6 +13,7 @@ certificates and AWS exports. Python standard library only.
 import argparse
 import hashlib
 import json
+import re
 import sys
 from datetime import date
 from collections import defaultdict
@@ -30,6 +31,9 @@ BINARY_MAGIC = {b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe
 CERT = {".pem", ".crt", ".cer", ".der", ".csr", ".key", ".p7b"}
 
 
+HYBRID = re.compile(r"mlkem\d*[-_]?x25519|x25519[-_]?mlkem\d*|x25519[-_]?kyber\d*|sntrup761x25519|secp(256|384)r1mlkem", re.I)
+
+
 def scan_file(path, rel):
     suffix, low = path.suffix.lower(), path.name.lower()
     try:
@@ -39,7 +43,15 @@ def scan_file(path, rel):
                                                               and path.read_bytes()[:4] in BINARY_MAGIC):
             return scan_build(rel, path.read_bytes())
         if suffix in SCANNERS:
-            return SCANNERS[suffix](rel, path.read_text(errors="replace"))
+            text = path.read_text(errors="replace")
+            found = SCANNERS[suffix](rel, text)
+            # Python code that implements a named hybrid (e.g. paramiko's mlkem768x25519-sha256): its X25519 key is the
+            # hybrid's classical half. Not in TLS settings, where a plain X25519 listed after the hybrid is a fallback.
+            if suffix == ".py" and HYBRID.search(text):
+                for f in found:
+                    if f["asset"] in ("X25519", "X448", "ECDH"):
+                        f["hybrid"] = True
+            return found
         if suffix in (".pcap", ".pcapng", ".cap"):
             return scan_capture(rel, path.read_bytes())
         if suffix == ".json":
@@ -107,8 +119,9 @@ def write_baseline(findings, path, reason):
     Path(path).write_text(json.dumps({"accepted": keep}, indent=1))
 
 
-def scan(root, progress=None):
-    """All findings under a file or folder. `progress(done, total, path)` is called per file, if given."""
+def scan(root, progress=None, on_file=None):
+    """All findings under a file or folder. `progress(done, total, path)` is called before each file and
+    `on_file(path, findings)` after it (unmerged findings, for showing them as they come), if given."""
     root = Path(root)
     files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file()
                                                 and not SKIP & set(p.relative_to(root).parts))
@@ -117,7 +130,10 @@ def scan(root, progress=None):
         rel = p.name if root.is_file() else str(p.relative_to(root))
         if progress:
             progress(n, len(files), rel)
-        found += scan_file(p, rel)
+        items = scan_file(p, rel)
+        if on_file and items:
+            on_file(rel, items)
+        found += items
     return merge(found)
 
 

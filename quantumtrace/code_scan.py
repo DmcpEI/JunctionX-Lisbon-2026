@@ -156,6 +156,8 @@ class PythonScan(ast.NodeVisitor):
             self.ec["ecdsa"] = True
         elif re.search(r"asymmetric\.ec\.ECDH$", q):
             self.ec["ecdh"] = True
+        elif m := re.search(r"asymmetric\.(mlkem|mldsa)\.(MLKEM|MLDSA)(\d+)", q):  # cryptography 47+
+            self.add(node, "ML-KEM" if m.group(1) == "mlkem" else "ML-DSA", m.group(3))
         elif m := re.search(r"asymmetric\.(ed25519|ed448|x25519|x448)\.", q):
             self.add(node, {"ed25519": "Ed25519", "ed448": "Ed448", "x25519": "X25519", "x448": "X448"}[m.group(1)])
         elif m := re.search(r"ciphers\.algorithms\.(AES|AES128|AES256|TripleDES|ARC4|ChaCha20|Blowfish|Camellia|SM4)$", q):

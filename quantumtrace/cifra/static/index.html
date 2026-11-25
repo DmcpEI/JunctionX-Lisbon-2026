@@ -59,16 +59,18 @@
   </nav>
   <div class="tools">
     <button id="trust" class="badge" aria-haspopup="dialog" aria-expanded="false">
-      <svg class="i"><use href="#i-lock"/></svg><span>Local · nothing leaves this computer</span><i class="dot"></i>
+      <svg class="i"><use href="#i-lock"/></svg><span>Local · Claude only when you ask</span><i class="dot"></i>
     </button>
     <button id="settings" class="icon-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#i-sliders"/></svg></button>
     <div id="trust-pop" class="pop" role="dialog" aria-label="Privacy" hidden>
       <h4><svg class="i"><use href="#i-shield"/></svg>What happens to your files</h4>
-      <p>Cifra reads them on this computer and keeps only the findings (and the code lines it flags) in its own folder. Nothing is uploaded anywhere.</p>
+      <p>Cifra reads them on this computer and keeps only the findings (and the code it flags) in its own folder. Nothing is uploaded.</p>
+      <p>Only when you press <b>Fix with Claude</b> is that one file sent to Claude, through your own Claude Code login (with a subscription, nothing is billed per use). Claude can edit only a copy of it.</p>
       <dl>
         <dt>Server</dt><dd>127.0.0.1 only</dd>
         <dt>Scans kept in</dt><dd id="pop-home">—</dd>
-        <dt>Internet</dt><dd>only when you clone a GitHub repo or check live servers</dd>
+        <dt>Internet</dt><dd>only when you clone a repository or check live servers</dd>
+        <dt>Claude</dt><dd id="pop-claude">—</dd>
         <dt>Explanations</dt><dd id="pop-model">—</dd>
       </dl>
     </div>
@@ -101,7 +103,7 @@
       </div>
       <form id="gh-form" class="ghrow">
         <svg class="i"><use href="#i-github"/></svg>
-        <input id="gh" type="url" placeholder="https://github.com/owner/repository" aria-label="Public GitHub repository">
+        <input id="gh" type="url" placeholder="Public repository: github.com, gitlab.com, bitbucket.org, or any https://….git" aria-label="Public repository">
         <button class="btn" type="submit">Scan repository</button>
       </form>
       <ul class="facts">
@@ -119,14 +121,26 @@
       </div>
     </div>
 
-    <div id="busy" class="busy" hidden>
+    <div id="busy" class="busy live" hidden>
       <div class="filecard">
         <span class="file-icon"><svg class="i"><use href="#i-folder"/></svg></span>
         <div><b id="busy-name"></b><span class="caption" id="busy-meta"></span></div>
       </div>
-      <ol id="stages" class="stages"></ol>
-      <div class="meter"><i id="meter"></i></div>
-      <p class="caption mono" id="busy-file"></p>
+      <div class="live-grid">
+        <div class="live-side">
+          <ol id="stages" class="stages"></ol>
+          <div class="meter"><i id="meter"></i></div>
+          <p class="caption mono" id="busy-file"></p>
+          <div class="lcounts">
+            <div class="lc critical"><b id="lc-critical">0</b><span>critical</span></div>
+            <div class="lc medium"><b id="lc-medium">0</b><span>medium</span></div>
+            <div class="lc none"><b id="lc-none">0</b><span>weak today</span></div>
+            <div class="lc safe"><b id="lc-safe">0</b><span>quantum-safe</span></div>
+          </div>
+          <div class="lkinds" id="lkinds"></div>
+        </div>
+        <div class="live-feed"><p class="eyebrow">Found so far</p><ul class="ticker" id="ticker"></ul></div>
+      </div>
     </div>
   </section>
 
@@ -148,6 +162,7 @@
               <button role="menuitem" data-export="sarif"><b>SARIF</b><span>GitHub code scanning, CI</span></button>
               <button role="menuitem" data-export="csv"><b>Migration plan</b><span>CSV for a spreadsheet or Jira</span></button>
               <button role="menuitem" data-export="json"><b>Findings</b><span>JSON</span></button>
+              <button role="menuitem" id="export-fixes" hidden><b>Claude's fixes</b><span>one .patch for git apply</span></button>
             </div>
           </div>
           <button id="print" class="btn primary"><svg class="i"><use href="#i-print"/></svg>Summary for sign-off</button>
@@ -276,6 +291,17 @@
   </section>
 </main>
 
+<div id="fixsheet" class="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-label="Fix with Claude">
+    <div class="sheet-head">
+      <div style="min-width:0"><p class="eyebrow">Fix with Claude</p><h2 id="fx-file"></h2><div id="fx-algs" class="row"></div></div>
+      <button class="icon-btn" id="fx-close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="fx-status"></div>
+    <ol id="fx-steps" class="fx-steps"></ol>
+    <div id="fx-result" hidden></div>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="app.js"></script>
 </body>

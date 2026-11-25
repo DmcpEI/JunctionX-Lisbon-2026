@@ -17,6 +17,7 @@ Endpoints (JSON unless said; every POST/DELETE needs the header X-Cifra: 1, whic
   GET    /api/diff?a=<id>&b=<id>              new and fixed findings
   POST   /api/explain {scan, id}              a local model (Ollama) explains one finding, if installed
 """
+import hashlib
 import io
 import json
 import os
@@ -26,10 +27,12 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.parse
 import urllib.request
 import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,11 +40,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BUNDLE = Path(getattr(sys, "_MEIPASS", HERE))  # inside the packaged Mac app, files live in the bundle
 sys.path.insert(0, str(BUNDLE if hasattr(sys, "_MEIPASS") else HERE.parent))
+import claude_fix  # noqa: E402
 from cbom import cbom  # noqa: E402
 from plan import harvest_risk, label, plan, to_csv  # noqa: E402
 from probe import merge as merge_probe, probe  # noqa: E402
 from report import html as html_report  # noqa: E402
 from sarif import sarif  # noqa: E402
+from rules import classify  # noqa: E402
 from scan import ORDER, score, scan  # noqa: E402
 
 STATIC = BUNDLE / "static"
@@ -52,7 +57,8 @@ OLLAMA = "http://localhost:11434"
 MAX_UPLOAD = 2_000_000_000
 JOBS, UPLOADS = {}, {}
 CODE = (".py", ".java", ".go")
-GITHUB = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+?(\.git)?/?")
+GITHUB = re.compile(r"https://(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[\w.-]+(/[\w.-]+)+?(\.git)?/?|https://[\w.-]+(:\d+)?/[\w./-]+\.git")
+FIXES = HOME / "fixes"
 
 
 def now():
@@ -149,8 +155,22 @@ def job(target, *args):
 def run_scan(state, root, name, source, cleanup=None):
     def progress(done, total, path):
         state.update(stage="scan", done=done, total=total, file=path)
+
+    feed, seen = [], set()
+
+    def on_file(path, items):  # what was found so far, for the live view (one entry per distinct finding)
+        for f in items:
+            f = classify(dict(f))  # tiers are given when findings are merged; the live view needs them now
+            key = (f["file"], f.get("where"), f["asset"], f.get("param"))
+            if f["tier"] == "info" or key in seen:
+                continue
+            seen.add(key)
+            feed.append({"n": len(feed), "file": f["file"], "where": label(f) if f.get("where") else None, "line": f.get("line"),
+                         "asset": f["asset"], "param": f.get("param"), "tier": f["tier"], "broken": bool(f.get("broken")),
+                         "offered": bool(f.get("offered")), "kind": source_kind(f["file"], f.get("where"))})
+        state.update(feed=feed[:5000], found=len(feed))
     try:
-        findings = scan(root, progress)
+        findings = scan(root, progress, on_file)
         state.update(stage="plan", done=1, total=1, file="")
         state.update(state="done", scan=save(name, source, findings, root))
     finally:
@@ -166,21 +186,27 @@ def run_github(state, url):
     if r.returncode:
         shutil.rmtree(tmp, ignore_errors=True)
         raise ValueError(f"could not clone {url}: {r.stderr.strip()[:200]}")
-    run_scan(state, f"{tmp}/repo", url.removeprefix("https://github.com/").removesuffix(".git").strip("/"),
+    run_scan(state, f"{tmp}/repo", re.sub(r"^https://[^/]+/", "", url).removesuffix(".git").strip("/"),
              {"kind": "github", "label": url}, cleanup=tmp)
 
 
 def run_probe(state, targets):
-    findings = []
-    for n, t in enumerate(targets):
-        state.update(stage="probe", done=n, total=len(targets), file=t)
+    """All servers at once (each check mostly waits on the network); each is reported as soon as it answers."""
+    findings, hosts, lock = [], [], threading.Lock()
+
+    def one(n, t):
         found, status = probe(t)
-        for f in merge_probe(found):
-            f["probe_status"] = status
-            findings.append(f)
+        fs = [dict(f, probe_status=status) for f in merge_probe(found)]
         if not found:
-            findings.append({"file": "probe", "where": t, "asset": "unreachable", "param": None, "tier": "info",
-                             "broken": False, "offered": False, "evidence": status, "id": f"unreachable-{n}", "lines": []})
+            fs = [{"file": "probe", "where": t, "asset": "unreachable", "param": None, "tier": "info", "broken": False,
+                   "offered": False, "evidence": status, "id": f"unreachable-{n}", "lines": []}]
+        with lock:
+            findings.extend(fs)
+            hosts.append({"i": n, "target": t, "findings": fs})
+            state.update(stage="probe", done=len(hosts), total=len(targets), file=t, hosts=list(hosts))
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda a: one(*a), enumerate(targets)))
     state.update(stage="plan", done=1, total=1, file="")
     name = targets[0] if len(targets) == 1 else f"{len(targets)} servers"
     state.update(state="done", scan=save(name, {"kind": "probe", "label": ", ".join(targets)}, findings))
@@ -202,6 +228,56 @@ def unpack(folder):
 
 
 # ---------------------------------------------------------------- explain (optional local model)
+
+def fix_dir(sid, file):
+    return FIXES / sid / hashlib.sha1(file.encode()).hexdigest()[:12]
+
+
+def fixes_of(sid):
+    """The Claude fixes made for a scan: {file: {diff, notes, seconds, file}}."""
+    out = {}
+    for p in (FIXES / sid).glob("*/result.json") if re.fullmatch(r"[\w-]+", sid) else []:
+        try:
+            r = json.loads(p.read_text())
+            out[r["file"]] = r
+        except (OSError, ValueError, KeyError):
+            continue
+    return out
+
+
+def run_fix(state, sid, file):
+    record = load(sid)
+    source = record["sources"][file]
+    found = [f for f in record["findings"] if f["file"] == file and f["tier"] not in ("safe", "info") and not f.get("offered")]
+    work = fix_dir(sid, file)
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "result.json").unlink(missing_ok=True)
+    state.update(stage="claude", workdir=str(work), file=file)
+    result = claude_fix.run(work, file, source, found)
+    if result.get("failed"):
+        raise RuntimeError(result["error"])
+    (work / "result.json").write_text(json.dumps(result))
+    state.update(state="done", fix=result)
+
+
+_CLAUDE = {}
+
+
+def claude_status():
+    """Whether the `claude` command is installed and logged in, and how (a subscription costs nothing extra)."""
+    if "at" in _CLAUDE and time.time() - _CLAUDE["at"] < 300:
+        return _CLAUDE["value"]
+    value = {"installed": bool(shutil.which("claude")), "logged_in": False, "method": None}
+    if value["installed"]:
+        try:
+            r = subprocess.run(["claude", "auth", "status"], capture_output=True, text=True, timeout=20)
+            info = json.loads(r.stdout)
+            value.update(logged_in=bool(info.get("loggedIn")), method=info.get("authMethod"))
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+    _CLAUDE.update(at=time.time(), value=value)
+    return value
+
 
 def ollama_models():
     try:
@@ -276,12 +352,16 @@ class Handler(BaseHTTPRequestHandler):
                 models = ollama_models()
                 return self.send(200, {"version": "1.0", "home": str(HOME), "scans": len(history()),
                                        "explain_model": pick_model(models), "git": bool(shutil.which("git")),
-                                       "samples": SAMPLES.exists()})
+                                       "samples": SAMPLES.exists(), "claude": claude_status()})
             if url.path == "/api/scans":
                 return self.send(200, history())
             if parts[:2] == ["api", "jobs"] and len(parts) == 3:
                 j = JOBS.get(parts[2])
-                return self.send(200, j) if j else self.error(404, "no such job")
+                if not j:
+                    return self.error(404, "no such job")
+                since = int(q.get("since", 0))  # the live feed is sent in pieces: only what the page has not seen
+                extra = {"steps": claude_fix.steps(j["workdir"])} if j.get("workdir") else {}
+                return self.send(200, {**j, "feed": [f for f in j.get("feed", [])[since:]], **extra})
             if url.path == "/api/diff":
                 a, b = load(q["a"]), load(q["b"])
                 ia, ib = {f["id"]: f for f in a["findings"]}, {f["id"]: f for f in b["findings"]}
@@ -293,8 +373,15 @@ class Handler(BaseHTTPRequestHandler):
             if parts[:2] == ["api", "scans"] and len(parts) >= 3:
                 record = load(parts[2])
                 if len(parts) == 3:
-                    record.pop("sources", None)
+                    record["fixable"] = sorted(record.pop("sources", {}))  # files Claude can be asked to fix
+                    record["fixes"] = fixes_of(record["id"])
                     return self.send(200, record)
+                if parts[3] in ("fix.patch", "fixes.patch"):
+                    fixes = fixes_of(record["id"])
+                    chosen = [fixes[q["file"]]] if parts[3] == "fix.patch" else list(fixes.values())
+                    name = (Path(q["file"]).stem if parts[3] == "fix.patch" else re.sub(r"[^\w.-]+", "-", record["name"])[:60]) + "-quantum-safe.patch"
+                    return self.send(200, "".join(f["diff"] for f in chosen).encode(), "text/x-diff; charset=utf-8",
+                                     {"Content-Disposition": f'attachment; filename="{name}"'})
                 if parts[3] == "plan":
                     items = plan(record["findings"], int(q.get("crqc", 2035)), int(q.get("secret", 10)), record["sources"])
                     return self.send(200, items)
@@ -362,7 +449,7 @@ class Handler(BaseHTTPRequestHandler):
                 if data.get("github"):
                     url = data["github"].strip()
                     if not GITHUB.fullmatch(url):
-                        return self.error(400, "use a public https://github.com/owner/repo link")
+                        return self.error(400, "use a public repository link: GitHub, GitLab, Bitbucket, Codeberg, or any https://….git")
                     return self.send(200, {"job": job(run_github, url)})
                 if data.get("sample"):
                     return self.send(200, {"job": job(run_scan, SAMPLES, "JunctionX challenge data",
@@ -376,6 +463,13 @@ class Handler(BaseHTTPRequestHandler):
                 if not targets:
                     return self.error(400, "give host names, host:port or IP addresses")
                 return self.send(200, {"job": job(run_probe, targets)})
+            if parts == ["api", "fix"]:
+                record = load(data["scan"])
+                if data.get("file") not in record.get("sources", {}):
+                    return self.error(400, "Cifra kept no code for that file")
+                if not claude_status()["logged_in"]:
+                    return self.error(503, "Claude Code is not installed or not logged in: run `claude` once in a terminal")
+                return self.send(200, {"job": job(run_fix, record["id"], data["file"])})
             if parts == ["api", "explain"]:
                 record = load(data["scan"])
                 f = next(f for f in record["findings"] if f["id"] == data["id"])

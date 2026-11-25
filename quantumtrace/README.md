@@ -6,7 +6,9 @@ ACM, load balancers), dependency files and builds (JARs, Go binaries), and check
 primitive, says what replaces it (NIST FIPS 203/204/205), orders the work by Mosca's rule, gives the fix (config
 block, AWS command or code diff) and exports a CycloneDX 1.6 CBOM, SARIF, CSV and a sign-off report.
 
-Everything runs on this computer, with the Python standard library only (pywebview for the Mac window).
+Everything runs on this computer, with the Python standard library only (pywebview for the Mac window). The one
+exception is optional and explicit: **Fix with Claude** sends a single file to Claude, through the user's own Claude
+Code login, and gets back a patch.
 
 | | |
 | --- | --- |
@@ -21,7 +23,10 @@ python cifra/app.py                    # the same in a native window (pip instal
 cifra/build_mac.sh                     # Cifra.app, 28 MB
 ```
 
-Drop a folder, files or a zip, paste a public GitHub link, or try the challenge data. Then:
+Drop a folder, files or a zip, paste a public repository link (GitHub, GitLab, Bitbucket, Codeberg or any
+`https://….git`), or try the challenge data. The scan is shown live: counters per tier climb, the kinds of files
+light up and the findings scroll past as they are found (paced to about three seconds, however fast the scan).
+Then:
 
 - **Overview**: score and grade, counts per tier, what to fix first, where the cryptography is, libraries that
   block post-quantum (e.g. `cryptography 46` needs 47+), and what changed since the last scan of the same target.
@@ -35,11 +40,21 @@ Drop a folder, files or a zip, paste a public GitHub link, or try the challenge 
 
   Each item has an effort (S/M/L), the Mosca check (secret lifetime + migration time vs the year you expect a
   quantum computer, both adjustable) and the fixes. Servers with an identical set-up are one item.
-- **Live check**: hosts or host:port, TLS or SSH. Cifra builds its own ClientHello, so it can ask whether a server
+- **Fix with Claude**: on any code file in the plan or the findings. A sandboxed Claude Code session (an empty
+  folder with a copy of that one file; it may edit only that copy and its notes, read, and search the web for
+  library APIs; no shell, no personal settings or MCP servers) rewrites the file: ML-KEM or the X25519 hybrid for
+  key exchange, ML-DSA for signatures, 256-bit symmetric and hashes, broken primitives removed, behaviour and
+  public functions kept. Its steps appear as it works (each edit as a small diff); then the full diff arrives line by
+  line with a summary, what changed, the caveats before merging and the dependencies it needs. Download it as a
+  `.patch` (or all fixes of a scan as one) for `git apply`. Examples: a Python export module moved from AES-128-ECB
+  with a hard-coded key to AES-256-GCM with the key from the environment (and the note that old exports must be
+  re-encrypted); paramiko's Curve25519 key exchange given the `mlkem768x25519-sha256` hybrid, with the note that
+  `transport.py` must offer it before anything uses it.
+- **Live check**: hosts or host:port, TLS or SSH, all checked at once, each shown as soon as it answers. Cifra builds its own ClientHello, so it can ask whether a server
   supports hybrid ML-KEM even where the local OpenSSL cannot. It offers only the post-quantum groups with no key
   share; a server that supports one answers with a HelloRetryRequest naming it. It also asks whether the server
-  still accepts TLS 1.0/1.1, RSA key exchange or 3DES/RC4. (google.com and cloudflare.com still accept TLS 1.0;
-  google.com accepts 3DES.)
+  still accepts TLS 1.0/1.1, RSA key exchange or 3DES/RC4. (On 25 Nov 2026 cloudflare.com and google.com used
+  X25519MLKEM768 and github.com did not; google.com and cloudflare.com still accept TLS 1.0, google.com 3DES.)
 - **History**: every scan, score over time, and a comparison of any two (new and fixed findings).
 - **Exports**: report (prints to a PDF for sign-off), CBOM, SARIF, plan CSV, JSON.
 
@@ -115,6 +130,12 @@ evaluator was fixed so that a SHA-1 finding cannot claim an HMAC-SHA1 entry.
 | Beyond the scan | migration plan with fixes, live TLS/SSH check (ML-KEM), history and diffs, SARIF, baselines, GitHub Action, pre-commit, AWS collector, local-model explanations | browser and VS Code extensions, PDF, AI fixes (Gemini), runtime tracer |
 
 ## How it decides
+
+Python code that implements a named hybrid key exchange (paramiko's `mlkem768x25519-sha256`, detected with the
+`cryptography` package's `MLKEM768PrivateKey`) has its X25519 counted as the hybrid's classical half, so quantum-safe.
+In TLS settings a plain X25519 listed after `X25519MLKEM768` stays critical: it is a classical fallback (the held-out
+answer key says so, and the evaluation is unchanged).
+
 
 - **Critical**: Shor's algorithm breaks it (RSA, DSA, DH, ECDH, X25519, ECDSA, EdDSA, at any size).
 - **Medium**: Grover's algorithm leaves it under 128 bits (AES-128, 3DES, SHA-1, MD5, SHA-224, HMAC-SHA1).

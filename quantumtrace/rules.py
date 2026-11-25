@@ -36,7 +36,9 @@ def classify(f):
         f.update(tier="info", broken=False, fix="" if f.get("pq_ready") else f.get("evidence", ""))
         return f
     bits = int(param) if param and param.isdigit() else None
-    if asset in SHOR:
+    if f.get("hybrid"):  # paired with ML-KEM: the hybrid holds as long as either half does
+        tier = "safe"
+    elif asset in SHOR:
         tier = "critical"
     elif asset == "AES":
         tier = "medium" if bits is None or bits < 192 else "safe"  # size unknown: assume the weaker one
