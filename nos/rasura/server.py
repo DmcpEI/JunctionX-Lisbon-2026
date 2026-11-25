@@ -11,7 +11,7 @@ Endpoints (JSON unless said):
   POST /api/jobs/<id>/cancel
   POST /api/export    {doc, pieces, format: file|txt|log}  -> redacted original / masked text / audit log (file)
   POST /api/zip       {docs: [{doc, pieces}]}              -> ZIP: redacted files, report.csv, audit logs (batch)
-  POST /api/protect   {text, model}     -> text with placeholders ([PESSOA_1]...) + mapping (kept by the browser)
+  POST /api/protect   {text, model, lang} -> text with placeholders ([PESSOA_1] or [PERSON_1]...) + mapping (kept by the browser)
 """
 import csv
 import hashlib
@@ -48,6 +48,13 @@ LABELS = {"person name": "PESSOA", "date of birth": "DATA_NASCIMENTO", "street o
           "insurance policy number": "APOLICE", "biometric id": "BIOMETRIA", "licence number": "CEDULA",
           "record or reference number": "REFERENCIA", "code": "REFERENCIA", "employer or school": "ORGANIZACAO",
           "vehicle plate": "MATRICULA", "online handle or ip address": "UTILIZADOR", "manual": "DADO"}
+
+
+# the same placeholders in English, for the English interface
+LABELS_EN = {"PESSOA": "PERSON", "DATA_NASCIMENTO": "DATE_OF_BIRTH", "MORADA": "ADDRESS", "CODIGO_POSTAL": "POSTCODE",
+             "TELEFONE": "PHONE", "EMAIL": "EMAIL", "IBAN": "IBAN", "IP": "IP", "NUMERO": "NUMBER", "CC": "ID_CARD",
+             "CARTAO": "CARD", "APOLICE": "POLICY", "BIOMETRIA": "BIOMETRIC", "CEDULA": "LICENCE", "REFERENCIA": "REFERENCE",
+             "ORGANIZACAO": "ORGANISATION", "MATRICULA": "PLATE", "UTILIZADOR": "USERNAME", "DADO": "DATA"}
 
 
 class Cancelled(Exception):
@@ -127,19 +134,21 @@ def batch_zip(items):
     return buffer.getvalue()
 
 
-def protect(text, model):
-    """Replace personal data with consistent placeholders; the mapping goes back to the browser only."""
+def protect(text, model, lang="pt"):
+    """Replace personal data with consistent placeholders ([PESSOA_1], or [PERSON_1] in English); the mapping goes
+    back to the browser only."""
+    label_of = (lambda why: LABELS_EN[LABELS.get(why, "DADO")]) if lang == "en" else (lambda why: LABELS.get(why, "DADO"))
     raw = text.split("\n")
     found = detect([l if l.strip() else "-" for l in raw], model)
     found_pieces, names, counts, out = pieces(raw, found), {}, {}, list(raw)
     for p in found_pieces:  # number placeholders in reading order; the same text gets the same placeholder
-        label = LABELS.get(p["why"], "DADO")
+        label = label_of(p["why"])
         if (label, p["text"]) not in names:
             counts[label] = counts.get(label, 0) + 1
             names[label, p["text"]] = f"[{label}_{counts[label]}]"
     for p in sorted(found_pieces, key=lambda p: (p["line"], -p["start"])):  # right to left keeps offsets valid
         line = out[p["line"] - 1]
-        out[p["line"] - 1] = line[:p["start"]] + names[LABELS.get(p["why"], "DADO"), p["text"]] + line[p["end"]:]
+        out[p["line"] - 1] = line[:p["start"]] + names[label_of(p["why"]), p["text"]] + line[p["end"]:]
     return "\n".join(out), {placeholder: text for (_, text), placeholder in names.items()}
 
 
@@ -239,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, dict(ok=True))
             if self.path == "/api/protect":
                 model = request.get("model")
-                text, mapping = protect(request.get("text", ""), None if model == "rules" else model)
+                text, mapping = protect(request.get("text", ""), None if model == "rules" else model, request.get("lang", "pt"))
                 return self.send(200, dict(text=text, mapping=mapping))
             self.send(404, dict(error="not found"))
         except (ValueError, KeyError) as error:

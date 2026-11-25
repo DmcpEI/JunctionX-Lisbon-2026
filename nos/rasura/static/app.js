@@ -23,7 +23,8 @@ const WHY_PT = {
 };
 const SOURCE_PT = { rule: "regra", llm: "modelo local", consistency: "nome repetido", manual: "à mão" };
 const PLACEHOLDER_GROUP = { PESSOA: "person", TELEFONE: "contact", EMAIL: "contact", UTILIZADOR: "contact", IP: "contact",
-  MORADA: "place", CODIGO_POSTAL: "place", DATA_NASCIMENTO: "place", ORGANIZACAO: "org" };
+  MORADA: "place", CODIGO_POSTAL: "place", DATA_NASCIMENTO: "place", ORGANIZACAO: "org",
+  PERSON: "person", PHONE: "contact", USERNAME: "contact", ADDRESS: "place", POSTCODE: "place", DATE_OF_BIRTH: "place", ORGANISATION: "org" };
 const KIND_PT = { pdf: "PDF", scan: "PDF digitalizado", docx: "Word", txt: "Texto" };
 
 let model = "rules";
@@ -530,7 +531,7 @@ $("g-protect").addEventListener("click", async () => {
   button.lastChild.textContent = t("A proteger…");
   try {
     const result = await (await api("/api/protect", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, model }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, model, lang: LANG }),
     })).json();
     mapping = result.mapping;
     $("g-safe").dataset.text = result.text;

@@ -86,7 +86,7 @@ const EN = {
   "Versão segura para enviar à IA": "Safe version to send to the AI",
   "O texto protegido aparece aqui, com etiquetas no lugar dos dados pessoais.": "The protected text appears here, with labels in place of the personal data.",
   "Ver correspondências (": "Show mappings (", "Copiar": "Copy", "Copiado": "Copied",
-  "Cole aqui a resposta da IA": "Paste the AI's reply here", "A resposta com [PESSOA_1], [NUMERO_1]…": "The reply with [PESSOA_1], [NUMERO_1]…",
+  "Cole aqui a resposta da IA": "Paste the AI's reply here", "A resposta com [PESSOA_1], [NUMERO_1]…": "The reply with [PERSON_1], [NUMBER_1]…",
   "Apagar correspondências": "Delete mappings", "Repor nomes e dados": "Restore names and data",
   "Resposta com os dados reais": "Reply with the real data", "A resposta final aparece aqui.": "The final reply appears here.",
   "As correspondências ficam só nesta janela e apagam-se ao fechá-la.": "Mappings stay in this window only and are deleted when you close it.",
