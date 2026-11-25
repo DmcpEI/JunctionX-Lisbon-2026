@@ -1,5 +1,36 @@
 # Sensei rematch — lightweight stock + planogram check
 
+## Banca: the app
+
+**Banca** (a market stall) is the shelf monitor a fruit-and-vegetable team would open at the start of a shift: every
+gondola of the 14 cameras with each shelf area coloured by stock, a ranked to-do list (restock the empty ones first,
+then top up what has been low longest), what changed since the shift began, and the whole day replayed as a
+time-lapse: shelves run low, empty and get restocked while the list updates. It runs on a laptop CPU: the evaluated
+3 MB classifier, exported to ONNX (no PyTorch at run time), reads all 209 images of the day (2 266 shelf areas) in
+15 seconds.
+
+    uv venv .venv && uv pip install pillow numpy onnxruntime pywebview      # once
+    python banca/export_onnx.py        # once, with a Python that has ultralytics: the model as ONNX
+    .venv/bin/python banca/model.py    # check: same probabilities as PyTorch, same decisions, 353/578
+    .venv/bin/python banca/day.py      # read the day (Sensei's train + validation images)
+    .venv/bin/python banca/server.py   # http://127.0.0.1:8769   (or banca/app.py: a native window)
+    node banca/tests/smoke.mjs         # 11 checks in headless Chrome
+
+- **Store**: the latest image of each camera at the chosen minute, shelf areas outlined in red (empty), amber (low)
+  or green (full), counts, and the to-do list with a thumbnail of each shelf; "done" logs it (kept on this computer)
+  and the CSV button exports the list for the round.
+- **A camera**: the image large, every area with its product (English and the store's own name), the
+  classifier's probabilities, the area's whole day as a strip, and Sensei's own label where the image is one of the
+  labelled validation images.
+- **The day**: hours of empty shelf, restocks seen, the areas empty for longest, and a heatmap of every area by hour.
+- **Model**: the challenge score on Sensei's validation labels (353 of 578: winner 527, our hackathon entry 311),
+  the confusion matrix, why the decision leans to "low" (the cost table), and what is not checked (whether the
+  right product is in each area: the always-compliant answer scored better than anything we built).
+- **Privacy**: everything outside the shelf areas is blurred and dimmed in every image Banca shows, so shoppers and
+  staff in the aisles cannot be recognised; the originals are not kept. Sensei's images, the processed day and the
+  model weights (trained on Sensei's data) stay out of git (`work/`).
+
+
 Goal: beat ShelfCue (374/578 on validation) with something that runs on a laptop CPU, no GPU server.
 Reference: the winner (527/578) reportedly distilled SAM 3 into YOLO and set empty/half/full with thresholds outside the
 model. Their public repo (Fast---Fresh) only shows an unscored SAM 3 area-coverage pipeline with default thresholds.

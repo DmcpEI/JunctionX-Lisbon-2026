@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banca</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></symbol>
+    <symbol id="i-now" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.2 6.2C3.6 8 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.8-1.8"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand"><img src="icon.svg" alt="" width="28" height="28"><span class="name">Banca</span><span class="where">Fruit &amp; vegetables · 14 cameras · Sensei challenge data</span></div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" data-tab="store"><svg class="i"><use href="#i-store"/></svg>Store</button>
+    <button role="tab" aria-selected="false" data-tab="day"><svg class="i"><use href="#i-chart"/></svg>The day</button>
+    <button role="tab" aria-selected="false" data-tab="model"><svg class="i"><use href="#i-cpu"/></svg>Model</button>
+  </nav>
+  <div class="clock">
+    <button class="icon-btn" id="play" aria-label="Replay the day"><svg class="i"><use href="#i-play"/></svg></button>
+    <input type="range" id="time" min="360" max="1300" step="1" aria-label="Time of day">
+    <b class="num" id="clock">—</b>
+    <span class="badge" title="Camera images are shown with the aisles blurred: only the shelves are visible"><svg class="i"><use href="#i-eye-off"/></svg>Aisles blurred</span>
+  </div>
+</header>
+
+<main>
+  <section id="store" class="panel" role="tabpanel">
+    <div class="store">
+      <div class="store-main">
+        <div class="summary" id="summary"></div>
+        <div class="cams" id="cams"></div>
+      </div>
+      <aside class="tasks">
+        <div class="tasks-head"><h2>To do now</h2><span class="row"><span class="caption" id="tasks-sub"></span><button class="btn small" id="export" title="The to-do list as a spreadsheet">CSV</button></span></div>
+        <ol class="task-list" id="tasks"></ol>
+        <div class="feed-head"><h3>Since the start of the shift</h3></div>
+        <ol class="events" id="events"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <section id="day" class="panel" role="tabpanel" hidden>
+    <div class="wrap">
+      <div><h2>The day, shelf by shelf</h2><p class="caption">Every shelf area of the 14 cameras, hour by hour, as the model saw it. Restocks are the moments an area goes back to full.</p></div>
+      <div class="cards" id="day-cards"></div>
+      <div class="block"><h3>Empty for longest</h3><ul class="bars" id="day-bars"></ul></div>
+      <div class="block"><div class="row between"><h3>Every area through the day</h3><span class="legend"><span><i class="l-empty"></i>empty</span><span><i class="l-half"></i>low</span><span><i class="l-full"></i>full</span></span></div>
+        <div class="heat" id="heat"></div></div>
+    </div>
+  </section>
+
+  <section id="model" class="panel" role="tabpanel" hidden>
+    <div class="wrap narrow">
+      <div><h2>How Banca reads the shelves</h2><p class="caption">A 3 MB classifier (YOLO11n-cls) looks at each shelf area cut out of the camera image and says empty, low or full. It runs on this computer's CPU in a few milliseconds per area; no GPU, no cloud.</p></div>
+      <div class="cards" id="model-cards"></div>
+      <div class="block"><h3>Against Sensei's own labels</h3><p class="caption">The 28 validation images of the challenge, 289 shelf areas, labelled by Sensei. Rows: Sensei's label. Columns: what Banca said.</p><table class="confusion" id="confusion"></table></div>
+      <div class="block"><h3>Why it leans the way it does</h3>
+        <p class="caption">The challenge scores each area the way a mistake costs the staff: a false "low" sends someone to a full shelf (−2); a missed empty loses sales (−3). Banca picks the level with the best expected score for each area, so when in doubt it says "low".</p>
+        <p class="caption">Not checked: whether the right product is in each area. On this data, saying "right product" everywhere scored better than any check we built, so Banca reports stock only.</p>
+        <p class="caption">Sensei's labels themselves flip between the 19:00 and 20:00 shots of the same area in 36 of 137 cases, so no method can agree with them much more than about 95%.</p></div>
+      <div class="block"><h3>Add camera images</h3><p class="caption">A .zip of images named <code>&lt;camera&gt;/&lt;unix time&gt;.jpg</code> for the cameras in the planogram. Each is read on this computer and shown with the aisles blurred.</p>
+        <div class="row"><button class="btn" id="import"><svg class="i"><use href="#i-upload"/></svg>Choose a .zip</button><input type="file" id="zip" accept=".zip" hidden><span class="caption" id="import-out"></span></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-label="Camera">
+    <div class="sheet-head"><div><p class="eyebrow" id="cam-eyebrow"></p><h2 id="cam-title"></h2></div><button class="icon-btn" id="sheet-close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="cam-big" id="cam-big"></div>
+    <ul class="area-list" id="area-list"></ul>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
