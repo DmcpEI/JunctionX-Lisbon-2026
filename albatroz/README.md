@@ -43,8 +43,7 @@ checksum and which sets it was in:
 | run (scoring run, Sunday) | 6 per team, 32 unique | each team has a Special (x3); each Special went to two teams |
 
 Teams: Don't know yet, Erasmus Team, IEEEXperts, Ironclad Enjoyers, Replay III, The winning team. Four run
-panoramas were in another team's T2. The archive has no answers, no agent logs, no Urban/non-Urban labels and no
-true locations.
+panoramas were in another team's T2. The archive has no answers or agent logs; the true locations came later (below).
 
 No metadata survives in the images (no camera, no GPS). File names are Insta360 style
 `IMG_YYYYMMDD_HHMMSS_00_NNN`, so the capture time is known to the second.
@@ -58,6 +57,34 @@ panorama therefore narrows the rest of its outing.
 What the run set looks like: mostly rural or village scenes with little text (dry plains, cork oak tracks, eucalyptus,
 river banks, Alentejo-style white and yellow houses), a few distinctive landmarks (a striped brick dome in a park,
 a city viewpoint with a crane, a steel truss bridge, a ruined stone house) and occasional signs ("PÃO E BOLOS").
+
+## The answer key
+
+On 13 October the organiser released the true locations of all 111 panoramas
+(`data/key/PanoramaChallenge2026_locations.xlsx`, normalised in `data/key/locations.json`: file, stage, Urban /
+non-Urban, lat, lng, a short description). The letter is in `brief/`. It asks that the photos are **not
+distributed publicly** (they show the organiser's family and friends): the images stay out of git and no
+screenshots of them are published.
+
+| Stage | Set | Panoramas |
+| --- | --- | --- |
+| 1 | warm-up | 20 |
+| 2 | second training set | 58 |
+| 3 | scoring run | 32 (3 Specials) |
+| 4 | live presentation | 1 (image not in the archive) |
+
+60 urban, 51 non-urban; 97 in Portugal (mostly Lisbon and the Tejo valley), 9 in France, 5 in Spain.
+
+Distance between consecutive panoramas of one day, by time gap: under 1 minute, median 0 m (max 145 m); 1-5 minutes,
+55 m (max 389 m); 5-15 minutes, 414 m (max 3.4 km); 15-60 minutes, 1.4 km (max 24 km). The organiser's letter
+says teams "should not associate panoramas" this way; the scoring rules do not forbid it. Results with and without it
+are reported separately.
+
+Reference points on the scoring run: answering "Lisbon centre" for everything scores 2 059 per panorama; exact
+answers everywhere score 19 060 (Specials count ×3).
+
+**Evaluation protocol for the rematch:** stages 1-2 (78 panoramas) are the development set, as they were for the
+teams; stage 3 (the 32 run panoramas) is the test set, run once at the end.
 
 `make_testset.py` builds a labelled test set from Panoramax (real 360º panoramas with GPS, CC-BY-SA), because the
 organisers give no locations. Its Portuguese coverage is thin (16 distinct places), France's is large.
