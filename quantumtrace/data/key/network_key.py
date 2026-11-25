@@ -91,6 +91,9 @@ def main(pcap, file):
         if stream in certs:
             add(where, OIDS[certs[stream][0].split(",")[0]])  # the leaf certificate's signature hash
 
+    for src, port in tshark(pcap, "http.response", "ip.src", "tcp.srcport"):
+        add(f"{src}:{port}", "plaintext", optional=True)  # HTTP without TLS: a weakness, not an algorithm
+
     kexinit = {}
     for stream, src, sport, dport, *lists in tshark(
             pcap, "ssh.message_code==20", "tcp.stream", "ip.src", "tcp.srcport", "tcp.dstport", "ssh.kex_algorithms",

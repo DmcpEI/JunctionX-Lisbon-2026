@@ -1553,6 +1553,90 @@
  },
  {
   "file": "network-capture/network.pcap",
+  "where": "192.0.2.40:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.43:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.45:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.50:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.71:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.82:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.91:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.109:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.117:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.126:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.134:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.141:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.144:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
+  "where": "192.0.2.145:80",
+  "asset": "plaintext",
+  "optional": true
+ },
+ {
+  "file": "network-capture/network.pcap",
   "where": "192.0.2.11:22",
   "asset": "3DES",
   "optional": true

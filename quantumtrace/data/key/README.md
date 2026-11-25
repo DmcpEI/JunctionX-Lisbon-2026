@@ -6,7 +6,7 @@ output.
 | File | Covers | Entries (required) |
 | --- | --- | --- |
 | `samples.json` | the organisers' code samples and cloud exports (`data/samples/`) | 112 (92) |
-| `network.json` | the organisers' capture, generated from tshark by `network_key.py` | 479 (411) |
+| `network.json` | the organisers' capture, generated from tshark by `network_key.py` | 493 (411) |
 | `heldout.json` | our own test set (`data/heldout/`): code with traps, SSH/nginx configs, certificates, other cloud exports, and a capture of real handshakes | 197 (158) |
 | `tiers.json` | the classification every entry is scored against | |
 
