@@ -92,3 +92,61 @@ organisers give no locations. Its Portuguese coverage is thin (16 distinct place
 The companion text ("Praying for Portugal") is a cautionary tale: chatbots named one confident street after another
 for a photo, and each was wrong when checked on the map. Candidates must be checked against the map, not just
 named.
+
+## Rematch: local only
+
+The user chose a local-only solver (no cloud model). Everything below runs on a Mac: Apple Vision reads text and
+computes image feature prints, Gemma 4 e4b (Ollama) reads the scene, OpenStreetMap services (Photon) turn names into
+coordinates, and `score.py` picks the point with the best expected score and repeats it in all 10 slots. No human
+help: help factor 1.0 everywhere.
+
+Settings were chosen on the development set (stages 1-2, 78 panoramas) and frozen (commit `a8706c9`) before the
+scoring run was scored once (`evaluate.py`, output in `work/run_evaluation.txt`).
+
+Development set, per panorama (maximum 16 051):
+
+| Setup | Score |
+| --- | --- |
+| Generic fallback (Lisbon centre / middle of Portugal) | 1 271 |
+| + on-device text, Gemma's country read | 1 271 |
+| Fallback learned from where the development panoramas were (the photographer's habits) | 3 716 |
+| + site recognition, leave-one-out | 10 684 |
+| + site recognition, the panorama's whole outing hidden | 3 691 |
+
+What did and did not help, on the development set:
+- **Text** is scarce and noisy: about a third of the panoramas have usable text, often misread. Matches are kept
+  only for places (not shops) within ~40 km of a plausible area; then they help a little (Marvila from "MARYILA").
+- **Gemma 4's named places hurt** in every setting (they pull towards Lisbon, Porto, Seville); only its country
+  probabilities are kept, and they are close to neutral.
+- **Site recognition** (Apple Vision feature prints, best pair of views) recognises the same place at the same
+  moment almost perfectly (distance under 0.36: 40 of 40 within 140 m), but not the same site on another visit:
+  with same-outing panoramas hidden, even close matches are mostly look-alike scenery elsewhere. Its confidence is
+  therefore cut off steeply past 0.37.
+
+Scoring run, per team (5 panoramas + the Special One x3; maximum 128 408):
+
+| Team's run | A: any team | B: + habits | C: + own training set | D: + all training sets |
+| --- | --- | --- | --- | --- |
+| Don't know yet | 20 672 | 21 510 | 10 731 | 56 978 |
+| Erasmus Team | 9 796 | 33 743 | 13 527 | 60 204 |
+| IEEEXperts | 12 421 | 18 528 | 16 386 | 81 297 |
+| Ironclad Enjoyers | 19 494 | 34 153 | 30 881 | 62 188 |
+| Replay III | 13 247 | 10 412 | 6 709 | 46 352 |
+| The winning team | 8 165 | 20 541 | 8 603 | 51 123 |
+| **Mean** | **13 966** | **23 148** | **14 473** | **59 690** |
+
+- **A** is what any team could have done locally: about 1 750 per panorama-equivalent.
+- **B** adds the photographer's habits, learned from the located development set (a team could only have guessed
+  these at the event): about 2 900.
+- **C** is the realistic version of "learn from your training set": each team's own warm-up and second training set
+  as known sites and as the fallback. It is lower than B because one team's 31 panoramas are a thinner fallback than
+  all 78, and because the organiser seems to have avoided giving a team the same moment in its training and run
+  sets, so site recognition rarely fires.
+- **D** knows every team's training set. It reaches 59 690 (about 7 500 per panorama-equivalent) because the
+  organiser gave different teams panoramas taken the same minute at the same spot; no single team had that, so it
+  is an upper bound, not a result.
+
+For reference, the event winner reported 9 801 per panorama on its own 20-panorama test set (Claude agents with web
+search and map verification), which is not comparable with these numbers. The actual team scores were never shared.
+A two-panorama pilot of a Claude agent in this repo (`agent.py`) put Leiria castle within 10 m (13 852) and a Tejo
+road 59 km off (2 314) at about $0.40-0.65 each; it was not run further because the rematch is local only.
