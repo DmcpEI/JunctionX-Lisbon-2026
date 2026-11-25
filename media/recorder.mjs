@@ -6,6 +6,7 @@
 //   await record("out.mp4", async (d) => { await d.go("http://127.0.0.1:8768/"); await d.caption("Hello"); ... });
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { join } from "node:path";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -93,13 +94,16 @@ export async function record(out, script, { url = "about:blank", ffmpeg = proces
   const dir = mkdtempSync("/tmp/rec-");
   const frames = join(dir, "frames");
   mkdirSync(frames);
+  const port = await new Promise((r) => { const srv = createServer().listen(0, "127.0.0.1", () => { const p = srv.address().port; srv.close(() => r(p)); }); });
   const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    ["--headless=new", "--remote-debugging-port=9399", `--window-size=${W},${H}`, "--use-angle=metal", "--hide-scrollbars",
-     "--force-color-profile=srgb", `--user-data-dir=${dir}/chrome`, url], { stdio: "ignore" });
+    ["--headless=new", `--remote-debugging-port=${port}`, `--window-size=${W},${H}`, "--use-angle=metal", "--hide-scrollbars",
+     "--force-color-profile=srgb", `--user-data-dir=${dir}/chrome`, url], { stdio: "ignore", detached: true });
+  const killChrome = () => { try { process.kill(-chrome.pid, "SIGKILL"); } catch { /* already gone */ } };
+  process.once("exit", killChrome);
   let targets = [];
   for (let k = 0; k < 40 && !targets.length; k++) {
     await sleep(500);
-    try { targets = (await (await fetch("http://127.0.0.1:9399/json")).json()).filter((t) => t.type === "page"); } catch { /* starting */ }
+    try { targets = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).filter((t) => t.type === "page"); } catch { /* starting */ }
   }
   const ws = new WebSocket(targets[0].webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
@@ -120,6 +124,7 @@ export async function record(out, script, { url = "about:blank", ffmpeg = proces
   };
   await send("Page.enable");
   await send("Runtime.enable");
+  await send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: join(dir, "downloads") });  // exports must not stall
   await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded", () => { ${DIRECTOR} });` });
   const js = async (expr) => {
@@ -154,7 +159,7 @@ export async function record(out, script, { url = "about:blank", ffmpeg = proces
     d.resume();
     var tEnd = performance.now() - offset;  // a static page sends no frames: the last one lasts until here
     await send("Page.stopScreencast");
-    chrome.kill();
+    killChrome();
   }
   if (process.env.DEBUG_REC) {
     console.log(`first frame ${((shots[0] - t0) / 1000).toFixed(1)} s after start, last ${((shots.at(-1) - t0) / 1000).toFixed(1)} s`);

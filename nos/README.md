@@ -1,6 +1,8 @@
 # NOS rematch — anonymisation with local models only
 
 ## Rasura: the product
+
+[![Rasura demo video (68 s): a discharge summary redacted live by a local model, reviewed, exported; an AI prompt protected and restored](../media/rasura-poster.jpg)](../media/rasura.mp4)
 A local app on top of the engine below. Nothing leaves the computer: the server listens on 127.0.0.1 only, the model
 runs in Ollama on the same machine, and the interface uses no external fonts or scripts.
 
