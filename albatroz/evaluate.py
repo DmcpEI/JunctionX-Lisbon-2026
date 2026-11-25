@@ -9,6 +9,8 @@ Variants (what each may know besides the panorama itself):
   C  B + its own training set as known sites: for each team, the warm-up and that team's second training set
      (what a team had in hand, had it located its training panoramas before the run)
   D  B + every team's training set as known sites (no single team had this; an upper bound)
+  E  A with the Claude agent (agent.py) in place of text and scene reading: still only what any team knew
+  F  B with the Claude agent
 No human help (cues, questions) anywhere: help factor 1.0.
 """
 import json
@@ -33,6 +35,8 @@ def variant(name, k, team):
         return solve(k, "generic", True, False, False)
     if name == "B":
         return solve(k, "habits", True, False, False)
+    if name in "EF":
+        return solve(k, "generic" if name == "E" else "habits", True, True, False)
     if name == "C":
         known = team_known(team)
         return solve(k, "habits", True, False, True, known)
@@ -42,7 +46,7 @@ def variant(name, k, team):
 def main():
     verbose = "-v" in sys.argv
     results = {}
-    for v in "ABCD":
+    for v in "ABCDEF":
         per_team = {}
         for team in TEAMS:
             total = 0.0
@@ -56,10 +60,12 @@ def main():
                           f"{'*' if k['special'] else ' '} {k['notes'][:28]:28} {'; '.join(why)[:70]}")
             per_team[team] = total
         results[v] = per_team
-    print(f"{'team':20}" + "".join(f"{v:>10}" for v in "ABCD"))
+    print(f"{'team':20}" + "".join(f"{v:>10}" for v in "ABCDEF"))
     for team in TEAMS:
-        print(f"{team:20}" + "".join(f"{results[v][team]:10.0f}" for v in "ABCD"))
-    print(f"{'mean per team':20}" + "".join(f"{sum(results[v].values()) / len(TEAMS):10.0f}" for v in "ABCD"))
+        print(f"{team:20}" + "".join(f"{results[v][team]:10.0f}" for v in "ABCDEF"))
+    print(f"{'mean per team':20}" + "".join(f"{sum(results[v].values()) / len(TEAMS):10.0f}" for v in "ABCDEF"))
+    answered = sum((HERE / "work/agent" / k["file"][:-4] / "answer.json").exists() for k in RUN)
+    print(f"(agent answers for {answered}/{len(RUN)} run panoramas; without one, E and F fall back to A and B)")
     print("(each team: 5 panoramas + the Special One x3; maximum 16 051 per panorama, 128 408 per team)")
     (HERE / "work" / "run_results.json").write_text(json.dumps(results, indent=1))
 

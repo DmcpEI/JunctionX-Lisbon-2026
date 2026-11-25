@@ -1,4 +1,5 @@
-"""The Claude agent: one panorama per fresh, headless Claude Code session, sandboxed.
+"""The Claude agent: one panorama per fresh, headless Claude Code session, sandboxed. It runs on whatever `claude` is
+logged into (here the claude.ai subscription, so no API billing; the cost in the log is notional).
 
 The session runs in its own folder holding only the views of this panorama (and a copy of it for zooming), so it
 cannot read the answer key. It may run only the toolbox (tools.py), search the web and read images. Its whole
@@ -122,6 +123,9 @@ def run(file, model=None, minutes=10):
             pass
     (folder / file).unlink(missing_ok=True)  # keep only the views and the log
     answer = json.loads((folder / "answer.json").read_text()) if (folder / "answer.json").exists() else from_log(folder)
+    if not answer.get("candidates"):  # usage limit, timeout or crash: keep the log, leave it to be run again
+        (folder / "answer.json").unlink(missing_ok=True)
+        return {"candidates": [], "failed": True}
     answer["seconds"] = round(time.time() - started)
     (folder / "answer.json").write_text(json.dumps(answer, ensure_ascii=False, indent=1))
     return answer
