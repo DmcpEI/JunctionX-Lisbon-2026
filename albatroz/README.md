@@ -32,14 +32,35 @@ What this means:
 
 ## Data
 
-- `data/warmup/`: the 20 warm-up panoramas (not in git, 161 MB; `data/warmup.json` lists names, capture times and
-  checksums). No metadata survives: no camera model, no GPS. File names are Insta360 style
-  `IMG_YYYYMMDD_HHMMSS_00_NNN`.
-- The panoramas come in outings: several share a day and are minutes apart (e.g. 2025-01-25 14:23 → 15:10, 2026-08-13
-  11:22 → 11:50). Walking speed bounds the distance between them, so one solved panorama anchors the rest of
-  its outing.
-- `make_testset.py`: our own labelled test set from Panoramax (real 360º panoramas with GPS, CC-BY-SA), because the
-  organisers give no locations.
+`data/panoramas/` holds every panorama the organisers handed out, deduplicated: 106 unique images (868 MB, not in
+git; the original archive is kept in `work/`). `data/panoramas.json` lists each one with its capture time,
+checksum and which sets it was in:
+
+| Set | Panoramas | Notes |
+| --- | --- | --- |
+| warm-up | 20 | the same for every team |
+| T2 (second training set, Saturday 19:00) | 11 per team, 58 unique | teams share many; one image is in all six |
+| run (scoring run, Sunday) | 6 per team, 32 unique | each team has a Special (x3); each Special went to two teams |
+
+Teams: Don't know yet, Erasmus Team, IEEEXperts, Ironclad Enjoyers, Replay III, The winning team. Four run
+panoramas were in another team's T2. The archive has no answers, no agent logs, no Urban/non-Urban labels and no
+true locations.
+
+No metadata survives in the images (no camera, no GPS). File names are Insta360 style
+`IMG_YYYYMMDD_HHMMSS_00_NNN`, so the capture time is known to the second.
+
+**The panoramas come in outings.** Sorted by time they form 24 outings; 27 of the 32 run panoramas were taken on
+the same outing as some training or warm-up panorama, several in the same minute. Within a single team's own sets
+the link is weaker but real: Replay III could anchor 3 of its 6 run panoramas within 15 minutes of one of its own
+training panoramas, Don't know yet 2. Most others are 16-50 minutes from one, a few km at walking pace. One solved
+panorama therefore narrows the rest of its outing.
+
+What the run set looks like: mostly rural or village scenes with little text (dry plains, cork oak tracks, eucalyptus,
+river banks, Alentejo-style white and yellow houses), a few distinctive landmarks (a striped brick dome in a park,
+a city viewpoint with a crane, a steel truss bridge, a ruined stone house) and occasional signs ("PÃO E BOLOS").
+
+`make_testset.py` builds a labelled test set from Panoramax (real 360º panoramas with GPS, CC-BY-SA), because the
+organisers give no locations. Its Portuguese coverage is thin (16 distinct places), France's is large.
 
 The companion text ("Praying for Portugal") is a cautionary tale: chatbots named one confident street after another
 for a photo, and each was wrong when checked on the map. Candidates must be checked against the map, not just
