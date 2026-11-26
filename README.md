@@ -8,8 +8,8 @@ when asked.
 | | Challenge | App | Result |
 | --- | --- | --- | --- |
 | [`albatroz/`](albatroz/README.md) | **Albatroz**: where was this 360º panorama taken? | **Marco**: Claude investigates any photo live (the camera turns where it looks, the map flies where it searches) and checks the answer against the photo's own GPS | Claude agent 55 200 points per team on the scoring run, 4× the local solver; urban median error 21 m |
-| [`quantumtrace/`](quantumtrace/README.md) | **QuantumTrace**: find the cryptography a quantum computer will break | **Cifra**: a live scan of code, network captures, configs and AWS exports, a migration plan, and Claude rewriting files to post-quantum | recall 1.000 on the answer key vs the winner's 0.87; standard library only |
-| [`nos/`](nos/README.md) | **NOS**: remove the personal data from documents | **Rasura**: redaction by a local model, shown as it happens; batches; a safe gateway to AI chats; English and Portuguese | 0 of 170 personal words leaked on our held-out set, fully offline |
+| [`quantumtrace/`](quantumtrace/README.md) | **QuantumTrace**: find the cryptography a quantum computer will break | **Cifra**: a live scan of code, network captures, configs and AWS exports, a migration plan, and Claude rewriting files to post-quantum | recall 1.000 on a held-out set we wrote (winner 0.82), and on the organisers' samples, used while building (winner 0.87); standard library only |
+| [`nos/`](nos/README.md) | **NOS**: remove the personal data from documents | **Rasura**: redaction by a local model, shown as it happens; batches; a safe gateway to AI chats; English and Portuguese | 0 of 170 personal words leaked on a held-out set we wrote, fully offline |
 | [`sensei/`](sensei/README.md) | **Sensei**: shelf stock from a store's ceiling cameras | **Banca**: every gondola by stock, a ranked to-do list for the shift, the day replayed; a 3 MB model on the CPU | 353 of 578 on Sensei's labels (winner 527, our hackathon entry 311) |
 
 ## Demo videos
@@ -57,8 +57,23 @@ sensei/          stock classifier, SAM 3 experiments, scoring          banca/  t
 media/           demo videos, their recording scripts, posters
 ```
 
-How the measurements were kept honest, in every folder: answer keys and held-out sets written before the code that
-is scored on them, settings frozen before a test set is run, and the winners' tools run (never copied) for comparison.
+
+## How this was built
+
+With [Claude Code](https://claude.com/claude-code). Claude Code wrote most of the code, the test sets, the apps, the
+recording scripts and these READMEs, in sessions I directed and reviewed; the commit history is the real one. My part:
+
+- **What to build and for whom**: after scoring each challenge, turn it into an app a person would use, with the
+  challenge kept as a mode inside it.
+- **How it is measured**: answer keys and held-out sets committed before the code scored on them, settings
+  frozen before a test set is run (the folder READMEs name the commits), the winners' tools run, never copied, for
+  comparison, and every number reported with its caveats.
+- **Privacy**: none of the organisers' private material in public, people blurred in Sensei's images, a photo's GPS
+  removed before Claude sees it, everything on the user's computer unless they ask for Claude.
+
+Read the numbers with that in mind. The held-out sets were written in this repository, not by an independent party:
+they catch overfitting, they do not prove the tools generalise. Scores on files used while building (QuantumTrace's
+samples, NOS's example document) are development scores; each folder's README says which is which.
 
 ## Data and licence
 
