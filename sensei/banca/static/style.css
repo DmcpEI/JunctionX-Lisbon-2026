@@ -137,6 +137,15 @@ code { font: 12px var(--mono); }
 .probs .bar i { display: block; height: 100%; }
 .truth { font-size: 11px; }
 
+/* first run */
+.onboard { max-width: 640px; margin: 48px auto; padding: 0 24px; display: grid; gap: 14px; justify-items: start; }
+.onboard img { border-radius: 14px; }
+.onboard h1 { font-size: 24px; font-weight: 650; }
+.onboard .steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; width: 100%; }
+.onboard .steps li { display: grid; gap: 6px; justify-items: start; padding: 16px 18px; border-radius: 10px; background: var(--paper); border: 1px solid var(--hair); }
+.onboard .steps li.done { border-color: color-mix(in srgb, var(--full) 50%, var(--hair)); }
+.onboard .btn:disabled { opacity: .45; cursor: not-allowed; }
+
 /* day and model */
 .panel { padding: 28px 24px 56px; }
 .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 20px; }

@@ -43,7 +43,19 @@
 
 <main>
   <section id="store" class="panel" role="tabpanel">
-    <div class="store">
+    <div class="onboard" id="onboard" hidden>
+      <img src="icon.svg" alt="" width="64" height="64">
+      <h1>Set up Banca for your store</h1>
+      <p class="caption">Banca reads the shelves from your ceiling cameras with a 3 MB model on this computer. It needs two things, both kept on this computer: the planogram (which product each shelf area holds, and where it is in each camera's image) and the camera images.</p>
+      <ol class="steps">
+        <li id="step-plan"><b>1 · The planogram</b><span class="caption">A planogram.json in the format of the JunctionX 2026 Sensei challenge.</span>
+          <button class="btn primary" id="pick-plan"><svg class="i"><use href="#i-upload"/></svg>Choose planogram.json</button><input type="file" id="plan-file" accept=".json" hidden></li>
+        <li id="step-images"><b>2 · Camera images</b><span class="caption">A .zip of images named &lt;camera&gt;/&lt;unix time&gt;.jpg. Shown with the aisles blurred.</span>
+          <button class="btn primary" id="pick-images" disabled><svg class="i"><use href="#i-upload"/></svg>Choose a .zip</button></li>
+      </ol>
+      <p class="caption" id="onboard-out"></p>
+    </div>
+    <div class="store" id="store-main">
       <div class="store-main">
         <div class="summary" id="summary"></div>
         <div class="cams" id="cams"></div>

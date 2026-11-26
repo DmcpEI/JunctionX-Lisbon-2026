@@ -11,6 +11,7 @@ Endpoints (JSON unless said; POST needs the header X-Banca: 1, which other websi
   GET  /images/<camera>/<ts>.jpg        an image of the day, aisles blurred
   GET  /api/crop/<camera>/<ts>/<area>   one shelf area, straightened (JPEG)
   GET  /api/actions | POST {area_id, ts, kind}   what staff marked as done
+  POST /api/planogram raw JSON        the store's planogram (Sensei's planogram.json), needed before images
   POST /api/import   raw .zip body     more camera images (<camera>/<unix time>.jpg) -> {added}
 """
 import io
@@ -35,8 +36,9 @@ import day as daymod  # noqa: E402
 from crops import CORNERS, crop_area, images, load_planogram  # noqa: E402
 
 STATIC = BUNDLE / "static"
-DATA = Path(os.environ.get("BANCA_DATA") or (ROOT / "work" / "banca"))
 HOME = Path(os.environ.get("BANCA_HOME") or (Path.home() / ("Library/Application Support/Banca" if sys.platform == "darwin" else ".banca")))
+# the day read so far, its images and the planogram: in the repo's work/ when run from source, in the app's folder
+DATA = Path(os.environ.get("BANCA_DATA") or (HOME / "day" if hasattr(sys, "_MEIPASS") else ROOT / "work" / "banca"))
 LOCK = threading.Lock()
 _MODEL = {}
 
@@ -45,9 +47,22 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def planogram():
+    """The store's planogram (Sensei's planogram.json): which product each shelf area holds, and where it is."""
+    for path in (DATA / "planogram.json", ROOT / "data" / "planogram.json"):
+        if path.exists():
+            return load_planogram(path)
+    raise FileNotFoundError("planogram.json")
+
+
 def load_day():
     path = DATA / "day.json"
-    return json.loads(path.read_text()) if path.exists() else {"cameras": {}}
+    if path.exists():
+        return json.loads(path.read_text())
+    try:  # a planogram but no images yet: the gondolas, empty
+        return daymod.empty_day(planogram())
+    except FileNotFoundError:
+        return {"cameras": {}, "planogram": False}
 
 
 def actions():
@@ -69,7 +84,7 @@ def model_check():
     if not truth_pairs:
         return {"areas": 0}
     from score import score
-    truth = json.loads((ROOT / "data/validation-annotations.json").read_text())
+    truth = json.loads(daymod.LABELS.read_text())
     submission = {}
     for cam_id, cam in day["cameras"].items():
         for img in cam["images"]:
@@ -83,7 +98,7 @@ def model_check():
 
 def import_zip(data):
     """Adds the camera images of a ZIP (<camera>/<unix time>.jpg, cameras of the planogram) to the day."""
-    cameras = load_planogram()
+    cameras = planogram()
     day = load_day()
     have = {(c, i["ts"]) for c, cam in day["cameras"].items() for i in cam["images"]}
     added = 0
@@ -144,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[:1] == ["images"] and len(parts) == 3 and re.fullmatch(r"\d+", parts[1]) and re.fullmatch(r"\d+\.jpg", parts[2]):
                 return self.send(200, (DATA / parts[1] / parts[2]).read_bytes(), "image/jpeg", "max-age=3600")
             if parts[:2] == ["api", "crop"] and len(parts) == 5 and parts[2].isdigit() and parts[3].isdigit():
-                cam = load_planogram()[parts[2]]
+                cam = planogram()[parts[2]]
                 area = next(a for a in cam["products"] if a["area_id"] == parts[4])
                 crop, _ = crop_area(Image.open(DATA / parts[2] / f"{parts[3]}.jpg").convert("RGB"), area["image_coordinates"])
                 buf = io.BytesIO()
@@ -181,6 +196,13 @@ class Handler(BaseHTTPRequestHandler):
                     log = actions() + [entry]
                     (HOME / "actions.json").write_text(json.dumps(log, indent=1))
                 return self.send(200, entry)
+            if path == "/api/planogram":
+                plan = json.loads(body)
+                if not plan.get("Frutas e Legumes", {}).get("cameras"):
+                    return self.error(400, "not a planogram: expected {\"Frutas e Legumes\": {\"cameras\": ...}}")
+                DATA.mkdir(parents=True, exist_ok=True)
+                (DATA / "planogram.json").write_text(json.dumps(plan, ensure_ascii=False))
+                return self.send(200, {"cameras": len(plan["Frutas e Legumes"]["cameras"])})
             if path == "/api/import":
                 with LOCK:
                     added = import_zip(body)

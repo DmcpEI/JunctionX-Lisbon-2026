@@ -8,6 +8,7 @@ Sensei's images are not for publication: work/ is not in git.
 """
 import io
 import json
+import shutil
 import sys
 import time
 import zipfile
@@ -20,12 +21,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
-from crops import CORNERS, crop_area, images, load_planogram  # noqa: E402
+from crops import CORNERS, PLANOGRAM, crop_area, images, load_planogram  # noqa: E402
 from model import decide, probabilities  # noqa: E402
 
 OUT = ROOT / "work" / "banca"
 LISBON = timezone(timedelta(hours=1))  # the day is in June: Portugal is UTC+1
-NAMES = json.loads((ROOT / "data/products-en.json").read_text())
+_NAMES = Path(getattr(sys, "_MEIPASS", ROOT / "data")) / "products-en.json"
+NAMES = json.loads(_NAMES.read_text()) if _NAMES.exists() else {}
+LABELS = ROOT / "data/validation-annotations.json"  # Sensei's labels, where available
 
 
 def shelves_only(image, polygons):
@@ -49,15 +52,22 @@ def process(image, camera, areas):
     return out
 
 
-def main(zips):
-    cameras = load_planogram()
-    truth = json.loads((ROOT / "data/validation-annotations.json").read_text())
+def empty_day(cameras):
     day = {"cameras": {}, "made": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     for cam, spec in cameras.items():
         day["cameras"][cam] = {"areas": [{"area_id": a["area_id"], "product_id": a["product_id"], "product": a["product_name"],
                                           "name": NAMES.get(a["product_name"], a["product_name"].lower()),
                                           "polygon": [a["image_coordinates"][k] for k in CORNERS]} for a in spec["products"]],
                                "images": []}
+    return day
+
+
+def main(zips):
+    cameras = load_planogram()
+    truth = json.loads(LABELS.read_text()) if LABELS.exists() else {}
+    day = empty_day(cameras)
+    OUT.mkdir(parents=True, exist_ok=True)
+    shutil.copy(PLANOGRAM, OUT / "planogram.json")  # the day keeps the planogram it was read with
     started, n = time.time(), 0
     for path in zips:
         with zipfile.ZipFile(path) as archive:

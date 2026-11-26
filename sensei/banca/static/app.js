@@ -304,19 +304,42 @@ $("import").onclick = () => $("zip").click();
 $("zip").onchange = async () => {
   const f = $("zip").files[0];
   if (!f) return;
-  $("import-out").textContent = "Reading…";
+  $("import-out").textContent = $("onboard-out").textContent = "Reading the images on this computer…";
   try {
     const r = await api("/api/import", { method: "POST", body: f });
-    $("import-out").textContent = `${r.added} image${r.added === 1 ? "" : "s"} added`;
+    $("import-out").textContent = $("onboard-out").textContent = `${r.added} image${r.added === 1 ? "" : "s"} added`;
     await load();
   } catch (e) { $("import-out").textContent = e.message; }
   $("zip").value = "";
 };
 
+/* ------------------------------------------------------------ first run: the planogram, then images */
+$("pick-plan").onclick = () => $("plan-file").click();
+$("plan-file").onchange = async () => {
+  const f = $("plan-file").files[0];
+  if (!f) return;
+  try {
+    const r = await api("/api/planogram", { method: "POST", body: await f.text() });
+    $("onboard-out").textContent = `Planogram loaded: ${r.cameras} cameras.`;
+    await load();
+  } catch (e) { $("onboard-out").textContent = e.message; }
+};
+$("pick-images").onclick = () => $("zip").click();
+
 /* ------------------------------------------------------------ start */
 async function load() {
   state.day = await api("/api/day");
   state.done = await api("/api/actions");
+  // only cameras with images take part; with none yet, the first-run steps show instead
+  const withImages = Object.fromEntries(Object.entries(state.day.cameras).filter(([, c]) => c.images.length));
+  const ready = Object.keys(withImages).length > 0;
+  $("onboard").hidden = ready;
+  $("store-main").hidden = !ready;
+  document.querySelector(".clock").style.visibility = ready ? "" : "hidden";
+  $("step-plan").classList.toggle("done", Object.keys(state.day.cameras).length > 0);
+  $("pick-images").disabled = !Object.keys(state.day.cameras).length;
+  if (!ready) return;
+  state.day.cameras = withImages;
   let lo = Infinity, hi = 0;
   for (const cam of Object.values(state.day.cameras)) for (const img of cam.images) { img.m = minutes(img.time); lo = Math.min(lo, img.m); hi = Math.max(hi, img.m); }
   $("time").min = Math.floor(lo / 10) * 10;

@@ -13,7 +13,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-WEIGHTS = ROOT / "work/cls-sensei-rule/best.onnx"
+import sys  # noqa: E402
+WEIGHTS = (Path(sys._MEIPASS) / "best.onnx") if hasattr(sys, "_MEIPASS") else ROOT / "work/cls-sensei-rule/best.onnx"
 LEVELS = ("empty", "half", "full")
 ORDER = ("empty", "full", "half")  # the network's output order
 PAYOFF = np.array([[1, -2, -2], [-3, 1, -2], [-3, -3, 1]])  # row = predicted, column = truth

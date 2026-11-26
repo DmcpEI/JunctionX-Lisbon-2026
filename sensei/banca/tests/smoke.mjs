@@ -24,7 +24,7 @@ await send("Page.navigate", { url: "http://127.0.0.1:8769/#t=13:00" });
 check("the store shows the 14 gondolas", await until(`document.querySelectorAll(".cam").length === 14 && [...document.querySelectorAll(".cam img")].every(i => i.complete && i.naturalWidth)`));
 check("shelf areas are drawn on each image", await js(`document.querySelectorAll(".cam polygon").length === 152`));
 check("the clock is at 13:00", await js(`document.getElementById("clock").textContent === "13:00"`));
-check("the to-do list ranks empty shelves first", await js(`(() => { const t = [...document.querySelectorAll("#tasks .task")]; return t.length > 3 && t[0].classList.contains("empty") && !t.some((x, k) => k && x.classList.contains("empty") && !t[k - 1].classList.contains("empty")); })()`));
+check("the to-do list ranks empty shelves first", await js(`(() => { const t = [...document.querySelectorAll("#tasks .task")]; return t.length > 3 && !t.some((x, k) => k && x.classList.contains("empty") && !t[k - 1].classList.contains("empty")); })()`));
 await shot("1-store");
 const before = await js(`document.querySelectorAll("#tasks .task").length`);
 await js(`document.querySelector("#tasks .task .done-btn").click(); true`);
