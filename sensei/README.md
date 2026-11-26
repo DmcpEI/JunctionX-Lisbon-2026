@@ -2,6 +2,8 @@
 
 ## Banca: the app
 
+[![Banca demo video (60 s): the start of a shift, the day replayed, a camera, the model against Sensei's labels](../media/banca-poster.jpg)](../media/banca.mp4)
+
 **Banca** (a market stall) is the shelf monitor a fruit-and-vegetable team would open at the start of a shift: every
 gondola of the 14 cameras with each shelf area coloured by stock, a ranked to-do list (restock the empty ones first,
 then top up what has been low longest), what changed since the shift began, and the whole day replayed as a

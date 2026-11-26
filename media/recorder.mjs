@@ -109,6 +109,7 @@ export async function record(out, script, { url = "about:blank", ffmpeg = proces
   await new Promise((r) => (ws.onopen = r));
   let id = 0; const pending = {}; const errors = []; const shots = [];
   let paused = null, offset = 0;  // time cut out of the video (loading, waiting)
+  const pendingShots = [];
   const send = (method, params = {}) => new Promise((r) => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
@@ -148,7 +149,17 @@ export async function record(out, script, { url = "about:blank", ffmpeg = proces
     ghost: (src, x, y) => js(`__demo.ghost(${JSON.stringify(src)}, ${x}, ${y}).then(() => true)`),
     hideCursor: (on = true) => js(`__demo.hideCursor(${on}); true`),
     cut() { if (paused === null) paused = performance.now(); },          // what follows is left out of the video...
-    resume() { if (paused !== null) { offset += performance.now() - paused; paused = null; js("window.__demo && __demo.tick(); true").catch(() => {}); } },  // ...until here
+    resume() {  // ...until here; a static page sends no new frame, so the screen as it is now is taken as one
+      if (paused === null) return;
+      offset += performance.now() - paused;
+      paused = null;
+      const n = shots.length;  // the slot is taken now, in order; the picture arrives a moment later
+      shots.push(Math.max(performance.now() - offset, shots.at(-1) ?? 0));
+      const file = join(frames, `${String(n).padStart(6, "0")}.jpg`);
+      pendingShots.push(send("Page.captureScreenshot", { format: "jpeg", quality: 88 }).then((r) => {
+        writeFileSync(file, Buffer.from(r.result?.data || "", "base64"));
+      }));
+    },
   };
   await send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: W * DPR, maxHeight: H * DPR, everyNthFrame: 1 });
   const t0 = performance.now();
@@ -158,6 +169,7 @@ export async function record(out, script, { url = "about:blank", ffmpeg = proces
     await sleep(400);
     d.resume();
     var tEnd = performance.now() - offset;  // a static page sends no frames: the last one lasts until here
+    await Promise.all(pendingShots);
     await send("Page.stopScreencast");
     killChrome();
   }
