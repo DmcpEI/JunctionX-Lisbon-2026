@@ -29,5 +29,5 @@ def sarif(findings):
             result["suppressions"] = [{"kind": "external", "justification": f["accepted"]}]
         results.append(result)
     return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
-            "runs": [{"tool": {"driver": {"name": "Cifra", "informationUri": "https://github.com/DmcpEI/JunctionXLisbon2026-Rematch",
+            "runs": [{"tool": {"driver": {"name": "Cifra", "informationUri": "https://github.com/DmcpEI/JunctionX-Lisbon-2026",
                                           "rules": list(rules.values())}}, "results": results}]}

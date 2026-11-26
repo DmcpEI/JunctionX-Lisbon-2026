@@ -74,7 +74,7 @@ python evaluate.py heldout -v                           # score against the answ
 python tests/check.py                                   # every check
 ```
 
-- **GitHub Action**: `uses: DmcpEI/JunctionXLisbon2026-Rematch/quantumtrace@main` with `fail-on`, `baseline` and
+- **GitHub Action**: `uses: DmcpEI/JunctionX-Lisbon-2026/quantumtrace@main` with `fail-on`, `baseline` and
   `upload-sarif` (findings appear as code-scanning alerts).
 - **pre-commit**: hook `cifra` from this repository (`.pre-commit-hooks.yaml`); it blocks commits that add critical
   or already-broken cryptography.
@@ -87,7 +87,7 @@ The brief is `data/brief.pdf`; the organisers' data is in `data/samples/`.
 ## Results
 
 Every finding is one primitive at one place (a file, an endpoint `ip:port` or an ARN). The answer keys in
-`data/key/` were written and committed **before any scanner code** (commit `765d4a3`); the network keys come from
+`data/key/` were written and committed **before any scanner code** (commit `0cbb6d5`); the network keys come from
 tshark, an independent dissector. `data/key/README.md` has the rules.
 
 | Set | | Recall | Precision | Tier right | Broken-today right | Size right |

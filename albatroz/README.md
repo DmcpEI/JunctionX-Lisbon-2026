@@ -100,7 +100,7 @@ computes image feature prints, Gemma 4 e4b (Ollama) reads the scene, OpenStreetM
 coordinates, and `score.py` picks the point with the best expected score and repeats it in all 10 slots. No human
 help: help factor 1.0 everywhere.
 
-Settings were chosen on the development set (stages 1-2, 78 panoramas) and frozen (commit `a8706c9`) before the
+Settings were chosen on the development set (stages 1-2, 78 panoramas) and frozen (commit `f8dffb8`) before the
 scoring run was scored once (`evaluate.py`, output in `work/run_evaluation.txt`).
 
 Development set, per panorama (maximum 16 051):
@@ -151,7 +151,7 @@ Scoring run, per team (5 panoramas + the Special One x3; maximum 128 408):
 
 The cloud step was first skipped to avoid paying for it. `claude` here is logged in with a claude.ai subscription,
 not an API key, so the agent costs nothing per use (the dollar figure in its logs is notional); the 32 runs used
-about 2% of the five-hour and 14% of the weekly allowance. Variants E and F were added and committed (`abb1f59`)
+about 2% of the five-hour and 14% of the weekly allowance. Variants E and F were added and committed (`71aecbb`)
 before the agent saw any scoring-run panorama, then `agent.py` ran once on each of the 32 (one fresh, sandboxed
 Claude Code session per panorama, Opus 5.5, 10-minute budget, no human help; median 96 s, at most 269 s). The
 scores come from `evaluate.py` (output in `work/run_evaluation_agent.txt`).
